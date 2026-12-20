@@ -1,15 +1,52 @@
-Welcome to your new dbt project!
+# transform (dbt)
 
-### Using the starter project
+This dbt project models the raw job data that the ingestion loads into PostgreSQL. For the full pipeline and setup, see the [main README](../README.md).
 
-Try running the following commands:
-- dbt run
-- dbt test
+**Current status:** the project declares the raw tables as dbt sources and sets up the schema layout. It has no models yet.
 
+## Layout
 
-### Resources:
-- Learn more about dbt [in the docs](https://docs.getdbt.com/docs/introduction)
-- Check out [Discourse](https://discourse.getdbt.com/) for commonly asked questions and answers
-- Join the [chat](https://community.getdbt.com/) on Slack for live discussions and support
-- Find [dbt events](https://events.getdbt.com) near you
-- Check out [the blog](https://blog.getdbt.com/) for the latest news on dbt's development and best practices
+| Path | What goes there | Built as | Schema |
+|---|---|---|---|
+| `models/staging/` | One view per raw table: unpacks the JSON `payload` into typed columns | view | `staging` |
+| `models/marts/` | Tables for analysis, built from staging models | table | `marts` |
+| `models/staging/sources.yml` | Declares `raw.jobs` and `raw.ingest_runs` as the source `raw` | | |
+| `macros/generate_schema_name.sql` | Uses the schema names above as they are. Without it, dbt would name them `public_staging` and `public_marts` | | |
+
+In a model, read the raw tables with `{{ source('raw', 'jobs') }}` and `{{ source('raw', 'ingest_runs') }}`.
+
+## Connection
+
+`profiles.yml` is in this folder and holds no secrets: it reads every connection detail from environment variables.
+
+| Variable | Meaning |
+|---|---|
+| `DB_HOST` | Database host |
+| `DB_PORT` | Port, usually `5432` |
+| `DB_USER`, `DB_PASSWORD` | Login |
+| `DB_NAME` | Database name |
+
+The profile sets `sslmode: require`, which Neon needs. A local PostgreSQL without SSL refuses the connection with `server does not support SSL, but SSL was required`.
+
+## Running dbt
+
+dbt does not read `.env`, so load it into your PowerShell session first. From the repository root, with the virtual environment active:
+
+```powershell
+Get-Content .env | Where-Object { $_ -match '^\s*[^#\s][^=]*=' } | ForEach-Object { $k, $v = $_ -split '=', 2; Set-Item "env:$($k.Trim())" $v.Trim() }
+cd transform
+```
+
+The variables stay set until you close the window. Then:
+
+| Command | What it does |
+|---|---|
+| `dbt debug` | Checks the profile and the database connection |
+| `dbt parse` | Checks the project files without connecting |
+| `dbt run` | Builds the models |
+| `dbt test` | Runs the data tests |
+| `dbt build` | Runs models and tests in dependency order |
+
+Run `python scripts/migrate.py` and the ingestion before `dbt run`, so the raw tables exist and have data.
+
+dbt writes `target/`, `logs/` and `.user.yml` in this folder. All three are ignored by git.

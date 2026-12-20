@@ -1,7 +1,8 @@
 version: 2
+
 sources:
-  -name: raw
-  schema: raw
-  tables:
-    -name: jobs
-    -name: ingest_runs
+  - name: raw
+    schema: raw
+    tables:
+      - name: jobs
+      - name: ingest_runs
