@@ -1,0 +1,16 @@
+# Secrets
+.env
+.env.*
+!.env.example
+
+# Python
+.venv/
+__pycache__/
+*.pyc
+
+# dbt
+logs/
+transform/target/
+transform/dbt_packages/
+transform/logs/
+transform/.user.yml
