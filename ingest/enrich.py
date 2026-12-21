@@ -3,6 +3,7 @@ from psycopg2.extras import Json
 from ingest.db import get_conn
 from ingest.skills import extract_dict, ALLOWED
 from ingest.dedupe import find_duplicates
+from ingest.salary import parse_salary
 from ingest import llm
 
 log = logging.getLogger("enrich")
@@ -50,6 +51,22 @@ def run():
                 continue
             cur.executemany("insert into enriched.job_skills values (%s,%s,'llm') on conflict do nothing",
                             [(j["job_key"], s) for s in skills])
+
+        # 4) Salaries: full recompute
+        cur.execute("truncate enriched.job_salary")
+        cur.execute("""select job_key, salary_raw, salary_min_raw, salary_max_raw,
+                              salary_currency, salary_period
+                       from staging.int_jobs_unioned""")
+        out = []
+        for key, raw, mn, mx, currency, per in cur.fetchall():
+            if mn is not None or mx is not None:  # already structured (Himalayas)
+                out.append((key, mn or mx, mx or mn, (currency or "USD").upper(), per or "annual", per is None))
+            elif (p := parse_salary(raw)):
+                out.append((key, *p))
+        cur.executemany("""insert into enriched.job_salary
+                           (job_key, salary_min, salary_max, currency, period, period_inferred)
+                           values (%s,%s,%s,%s,%s,%s)""", out)
+
         conn.commit()
         log.info("jobs=%s dup_groups=%s llm_calls=%s", len(jobs),
                  len({c for c, _ in dups.values()}), calls)

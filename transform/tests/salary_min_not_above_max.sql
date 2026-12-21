@@ -1,0 +1,1 @@
+select * from {{ ref('fct_jobs') }} where salary_min_usd > salary_max_usd

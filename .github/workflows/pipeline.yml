@@ -1,0 +1,29 @@
+name: data-pipeline
+on:
+  schedule:
+    - cron: "0 */6 * * *"   # every 6 hours (UTC); max 4 Remotive calls a day
+  workflow_dispatch:         # adds a "Run workflow" button
+concurrency:
+  group: pipeline
+  cancel-in-progress: false  # never run two at once
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      DATABASE_URL: ${{ secrets.DATABASE_URL }}
+      DB_HOST: ${{ secrets.DB_HOST }}
+      DB_PORT: ${{ secrets.DB_PORT }}
+      DB_USER: ${{ secrets.DB_USER }}
+      DB_PASSWORD: ${{ secrets.DB_PASSWORD }}
+      DB_NAME: ${{ secrets.DB_NAME }}
+      LLM_API_KEY: ${{ secrets.LLM_API_KEY }}
+      ARBEITNOW_MAX_PAGES: "3"
+      HIMALAYAS_MAX_PAGES: "50"
+      LLM_MAX_CALLS: "50"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12", cache: "pip" }
+      - run: pip install -r requirements.txt
+      - run: python -m scripts.pipeline

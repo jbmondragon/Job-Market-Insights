@@ -1,0 +1,9 @@
+version: 2
+
+models:
+  - name: fct_jobs
+    columns:
+      - name: job_key
+        data_tests: [unique, not_null]
+      - name: canonical_job_key
+        data_tests: [not_null]

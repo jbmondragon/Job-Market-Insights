@@ -17,3 +17,4 @@ sources:
     tables:
       - name: job_skills
       - name: job_dedupe
+      - name: job_salary
