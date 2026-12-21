@@ -8,7 +8,8 @@ from dotenv import load_dotenv
 load_dotenv()
 MIG_DIR = pathlib.Path(__file__).resolve().parent.parent / "migrations"
 
-conn = psycopg2.connect(os.environ["DATABASE_URL"], connect_timeout=10)
+# The direct address if there is one, as in ingest/db.py.
+conn = psycopg2.connect(os.getenv("DATABASE_URL_UNPOOLED") or os.environ["DATABASE_URL"], connect_timeout=10)
 try:
     # Each "with conn" block is one transaction: commit on success, roll back on error.
     with conn, conn.cursor() as cur:

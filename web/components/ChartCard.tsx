@@ -27,10 +27,10 @@ export function ChartCard({
       ) : null}
       {table ? (
         <details className="mt-3 text-sm">
-          <summary className="cursor-pointer text-[var(--chart-muted)]">
+          <summary className="cursor-pointer py-3 text-[var(--chart-muted)]">
             View as table
           </summary>
-          <div className="mt-3">{table}</div>
+          <div>{table}</div>
         </details>
       ) : null}
     </section>

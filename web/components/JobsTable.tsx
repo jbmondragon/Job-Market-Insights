@@ -47,8 +47,8 @@ function SourceLink({ job }: { job: Job }) {
       href={job.job_url!}
       target="_blank"
       rel="noopener noreferrer"
-      aria-label={`View ${job.title} on ${name}`}
-      className="font-medium text-blue-700 underline underline-offset-2 dark:text-blue-400"
+      aria-label={`View on ${name}: ${job.title}`}
+      className="-my-3 inline-block py-3 font-medium text-blue-700 underline underline-offset-2 dark:text-blue-400"
     >
       View on {name}
     </a>

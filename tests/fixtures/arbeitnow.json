@@ -1,0 +1,320 @@
+[
+  {
+    "slug": "fixture-arbeitnow-1",
+    "title": "Senior Data Analyst",
+    "company_name": "Northstar Labs",
+    "location": "Berlin, Germany",
+    "remote": true,
+    "description": "Senior Data Analyst role using Python SQL Tableau. Work remotely with a collaborative team.",
+    "url": "https://www.example.com/arbeitnow/1",
+    "_days_ago": 25,
+    "tags": [
+      "python"
+    ],
+    "job_types": [
+      "full-time"
+    ]
+  },
+  {
+    "slug": "fixture-arbeitnow-2",
+    "title": "Virtual Assistant",
+    "company_name": "Invented Company 2",
+    "location": "Remote",
+    "remote": false,
+    "description": "Virtual Assistant role using Google Sheets Customer Support. Work remotely with a collaborative team.",
+    "url": "https://www.example.com/arbeitnow/2",
+    "_days_ago": 38,
+    "tags": [
+      "google"
+    ],
+    "job_types": [
+      "full-time"
+    ]
+  },
+  {
+    "slug": "fixture-arbeitnow-3",
+    "title": "AI Automation Specialist",
+    "company_name": "Invented Company 3",
+    "location": "Berlin, Germany",
+    "remote": true,
+    "description": "AI Automation Specialist role using n8n Zapier Python. Work remotely with a collaborative team.",
+    "url": "https://www.example.com/arbeitnow/3",
+    "_days_ago": 7,
+    "tags": [
+      "n8n"
+    ],
+    "job_types": [
+      "full-time"
+    ]
+  },
+  {
+    "slug": "fixture-arbeitnow-4",
+    "title": "Web Developer",
+    "company_name": "Invented Company 4",
+    "location": "Remote",
+    "remote": false,
+    "description": "Web Developer role using React JavaScript Docker. Work remotely with a collaborative team.",
+    "url": "https://www.example.com/arbeitnow/4",
+    "_days_ago": 61,
+    "tags": [
+      "react"
+    ],
+    "job_types": [
+      "full-time"
+    ]
+  },
+  {
+    "slug": "fixture-arbeitnow-5",
+    "title": "Senior Operations Analyst",
+    "company_name": "Invented Company 5",
+    "location": "Berlin, Germany",
+    "remote": true,
+    "description": "Senior Operations Analyst role using SQL Excel AWS. Work remotely with a collaborative team.",
+    "url": "https://www.example.com/arbeitnow/5",
+    "_days_ago": 42,
+    "tags": [
+      "sql"
+    ],
+    "job_types": [
+      "full-time"
+    ]
+  },
+  {
+    "slug": "fixture-arbeitnow-6",
+    "title": "Data Analyst",
+    "company_name": "Invented Company 6",
+    "location": "Remote",
+    "remote": false,
+    "description": "Data Analyst role using Python SQL Tableau. Work remotely with a collaborative team.",
+    "url": "https://www.example.com/arbeitnow/6",
+    "_days_ago": 36,
+    "tags": [
+      "python"
+    ],
+    "job_types": [
+      "full-time"
+    ]
+  },
+  {
+    "slug": "fixture-arbeitnow-7",
+    "title": "Virtual Assistant",
+    "company_name": "Invented Company 7",
+    "location": "Berlin, Germany",
+    "remote": true,
+    "description": "Virtual Assistant role using Google Sheets Customer Support. Work remotely with a collaborative team.",
+    "url": "https://www.example.com/arbeitnow/7",
+    "_days_ago": 9,
+    "tags": [
+      "google"
+    ],
+    "job_types": [
+      "full-time"
+    ]
+  },
+  {
+    "slug": "fixture-arbeitnow-8",
+    "title": "AI Automation Specialist",
+    "company_name": "Invented Company 8",
+    "location": "Remote",
+    "remote": false,
+    "description": "AI Automation Specialist role using n8n Zapier Python. Work remotely with a collaborative team.",
+    "url": "https://www.example.com/arbeitnow/8",
+    "_days_ago": 49,
+    "tags": [
+      "n8n"
+    ],
+    "job_types": [
+      "full-time"
+    ]
+  },
+  {
+    "slug": "fixture-arbeitnow-9",
+    "title": "Senior Web Developer",
+    "company_name": "Invented Company 9",
+    "location": "Berlin, Germany",
+    "remote": true,
+    "description": "Senior Web Developer role using React JavaScript Docker. Work remotely with a collaborative team.",
+    "url": "https://www.example.com/arbeitnow/9",
+    "_days_ago": 85,
+    "tags": [
+      "react"
+    ],
+    "job_types": [
+      "full-time"
+    ]
+  },
+  {
+    "slug": "fixture-arbeitnow-10",
+    "title": "Operations Analyst",
+    "company_name": "Invented Company 10",
+    "location": "Remote",
+    "remote": false,
+    "description": "Operations Analyst role using SQL Excel AWS. Work remotely with a collaborative team.",
+    "url": "https://www.example.com/arbeitnow/10",
+    "_days_ago": 17,
+    "tags": [
+      "sql"
+    ],
+    "job_types": [
+      "full-time"
+    ]
+  },
+  {
+    "slug": "fixture-arbeitnow-11",
+    "title": "Data Analyst",
+    "company_name": "Invented Company 11",
+    "location": "Berlin, Germany",
+    "remote": true,
+    "description": "Data Analyst role using Python SQL Tableau. Work remotely with a collaborative team.",
+    "url": "https://www.example.com/arbeitnow/11",
+    "_days_ago": 36,
+    "tags": [
+      "python"
+    ],
+    "job_types": [
+      "full-time"
+    ]
+  },
+  {
+    "slug": "fixture-arbeitnow-12",
+    "title": "Virtual Assistant",
+    "company_name": "Invented Company 12",
+    "location": "Remote",
+    "remote": false,
+    "description": "Virtual Assistant role using Google Sheets Customer Support. Work remotely with a collaborative team.",
+    "url": "https://www.example.com/arbeitnow/12",
+    "_days_ago": 76,
+    "tags": [
+      "google"
+    ],
+    "job_types": [
+      "full-time"
+    ]
+  },
+  {
+    "slug": "fixture-arbeitnow-13",
+    "title": "Senior AI Automation Specialist",
+    "company_name": "Invented Company 13",
+    "location": "Berlin, Germany",
+    "remote": true,
+    "description": "Senior AI Automation Specialist role using n8n Zapier Python. Work remotely with a collaborative team.",
+    "url": "https://www.example.com/arbeitnow/13",
+    "_days_ago": 18,
+    "tags": [
+      "n8n"
+    ],
+    "job_types": [
+      "full-time"
+    ]
+  },
+  {
+    "slug": "fixture-arbeitnow-14",
+    "title": "Web Developer",
+    "company_name": "Invented Company 14",
+    "location": "Remote",
+    "remote": false,
+    "description": "Web Developer role using React JavaScript Docker. Work remotely with a collaborative team.",
+    "url": "https://www.example.com/arbeitnow/14",
+    "_days_ago": 9,
+    "tags": [
+      "react"
+    ],
+    "job_types": [
+      "full-time"
+    ]
+  },
+  {
+    "slug": "fixture-arbeitnow-15",
+    "title": "Operations Analyst",
+    "company_name": "Invented Company 15",
+    "location": "Berlin, Germany",
+    "remote": true,
+    "description": "Operations Analyst role using SQL Excel AWS. Work remotely with a collaborative team.",
+    "url": "https://www.example.com/arbeitnow/15",
+    "_days_ago": 72,
+    "tags": [
+      "sql"
+    ],
+    "job_types": [
+      "full-time"
+    ]
+  },
+  {
+    "slug": "fixture-arbeitnow-16",
+    "title": "Data Analyst",
+    "company_name": "Invented Company 16",
+    "location": "Remote",
+    "remote": false,
+    "description": "Data Analyst role using Python SQL Tableau. Work remotely with a collaborative team.",
+    "url": "https://www.example.com/arbeitnow/16",
+    "_days_ago": 43,
+    "tags": [
+      "python"
+    ],
+    "job_types": [
+      "full-time"
+    ]
+  },
+  {
+    "slug": "fixture-arbeitnow-17",
+    "title": "Senior Virtual Assistant",
+    "company_name": "Invented Company 17",
+    "location": "Berlin, Germany",
+    "remote": true,
+    "description": "Senior Virtual Assistant role using Google Sheets Customer Support. Work remotely with a collaborative team.",
+    "url": "https://www.example.com/arbeitnow/17",
+    "_days_ago": 58,
+    "tags": [
+      "google"
+    ],
+    "job_types": [
+      "full-time"
+    ]
+  },
+  {
+    "slug": "fixture-arbeitnow-18",
+    "title": "AI Automation Specialist",
+    "company_name": "Invented Company 18",
+    "location": "Remote",
+    "remote": false,
+    "description": "AI Automation Specialist role using n8n Zapier Python. Work remotely with a collaborative team.",
+    "url": "https://www.example.com/arbeitnow/18",
+    "_days_ago": 80,
+    "tags": [
+      "n8n"
+    ],
+    "job_types": [
+      "full-time"
+    ]
+  },
+  {
+    "slug": "fixture-arbeitnow-19",
+    "title": "Web Developer",
+    "company_name": "Invented Company 19",
+    "location": "Berlin, Germany",
+    "remote": true,
+    "description": "Web Developer role using React JavaScript Docker. Work remotely with a collaborative team.",
+    "url": "https://www.example.com/arbeitnow/19",
+    "_days_ago": 59,
+    "tags": [
+      "react"
+    ],
+    "job_types": [
+      "full-time"
+    ]
+  },
+  {
+    "slug": "fixture-arbeitnow-20",
+    "title": "Operations Analyst",
+    "company_name": "Invented Company 20",
+    "location": "Remote",
+    "remote": false,
+    "description": "We are hiring a thoughtful team member. You will communicate with clients and complete assigned tasks.",
+    "url": "https://www.example.com/arbeitnow/20",
+    "_days_ago": 19,
+    "tags": [],
+    "job_types": [
+      "full-time"
+    ]
+  }
+]

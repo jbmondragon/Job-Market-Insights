@@ -1,8 +1,22 @@
-# Job-Market-Insights
+# Job Market Insights
 
-Job-Market-Insights collects job postings from public job-board APIs and shows which skills employers ask for, what they pay, and which skills go together. The results are served through a read-only web API and shown as charts on a website.
+See which skills employers ask for, what they pay and what to learn next. The data comes from public job-board APIs and is refreshed every 6 hours.
 
-A scheduled pipeline refreshes the data every 6 hours:
+![Most requested skills](reports/images/top-skills.png)
+
+**First findings:** [Remote job market snapshot](reports/2027-01-market-snapshot.md)
+
+## Features
+
+- **Overview:** the most requested skills, and which ones are rising
+- **Skills:** which skills are asked for together
+- **Salaries:** yearly pay in US dollars by skill and role, always with the number of salaries behind it
+- **Jobs:** search the postings and open each one on its original job board
+- **My fit:** sign in, save your skills and see how many jobs you match, and the 3 skills that would add the most
+- **Quality and Methodology:** how fresh and complete the data is, and how every number is made
+- **HireFlow:** new jobs are sent to [HireFlow](https://github.com/jbmondragon/HireFlow), a job application agent that also uses the skill demand in its match scores
+
+## How the data is made
 
 ```mermaid
 flowchart LR
@@ -13,6 +27,7 @@ flowchart LR
   D -->|dbt| E
   E --> F[API]
   F --> G[Website]
+  E -->|signed webhook| H[HireFlow]
 ```
 
 | Stage | Folder | What it does |
@@ -23,7 +38,16 @@ flowchart LR
 | Serve | `api/` | FastAPI app that reads the analysis tables |
 | Show | `web/` | Next.js website with the charts |
 
-**Current status:** the pipeline, analysis tables, API and website pages are implemented. The AI step for skill extraction is not connected yet. See [Known limitations](#known-limitations).
+## Data quality
+
+- dbt checks the tables on every run, for example that every job has one role and that no minimum salary is above its maximum. A failed check fails the run.
+- The same job on two boards is counted once.
+- Charts show the number of jobs behind a figure, and hide salary ranges with fewer than 20 salaries.
+- A labelled sample of 100 jobs is ready for measuring how well skills are found. No score is published yet, because the labels still need a check by hand. See [eval/README.md](eval/README.md).
+
+## Built with
+
+PostgreSQL on Neon, dbt, Python, FastAPI, Next.js, Tailwind CSS, Recharts, ECharts, Neon Auth, GitHub Actions and Playwright.
 
 ## Contents
 
@@ -31,6 +55,7 @@ flowchart LR
 - [Setup](#setup)
 - [Running the pipeline](#running-the-pipeline)
 - [Scheduled runs](#scheduled-runs)
+- [Sending new jobs to HireFlow](#sending-new-jobs-to-hireflow)
 - [Running the API](#running-the-api)
 - [Running the website](#running-the-website)
 - [Settings](#settings)
@@ -38,9 +63,11 @@ flowchart LR
 - [Enrichment](#enrichment)
 - [Database](#database)
 - [Running the tests](#running-the-tests)
+- [Continuous integration](#continuous-integration)
 - [Project layout](#project-layout)
 - [Adding a job source](#adding-a-job-source)
 - [Known limitations](#known-limitations)
+- [What is next](#what-is-next)
 - [Troubleshooting](#troubleshooting)
 
 More detail is in the README of each part:
@@ -49,11 +76,12 @@ More detail is in the README of each part:
 - [api/README.md](api/README.md): the API endpoints
 - [web/README.md](web/README.md): the website
 - [eval/README.md](eval/README.md): measuring skill extraction accuracy
+- [docs/deploy.md](docs/deploy.md): putting it online
 
 ## Requirements
 
 - Python 3.14, the version the project is developed on. The scheduled pipeline runs on 3.12.
-- A PostgreSQL database that accepts SSL connections, such as Supabase or Neon. dbt requires SSL.
+- A PostgreSQL database, such as Neon. For a local one without SSL, add `?sslmode=disable` to its address.
 - Node.js 20.9 or later, only for the website.
 - Windows with PowerShell is the main development environment. The commands below are for PowerShell. On macOS or Linux, use `source .venv/bin/activate` and `export NAME=value`.
 
@@ -80,6 +108,13 @@ Run every command from the repository root.
 
    `.env` is listed in `.gitignore`. Never commit it.
 
+   For a Neon database, the Neon CLI can fill in the addresses (`npm i -g neon`, then `neon login`):
+
+   ```powershell
+   npm install
+   neon link --project-id <project id> --branch production
+   ```
+
 3. Check that Python can reach the database. This prints the PostgreSQL version:
 
    ```powershell
@@ -92,14 +127,11 @@ Run every command from the repository root.
    python scripts/migrate.py
    ```
 
-5. Load `.env` into your PowerShell session, then run the pipeline:
+5. Run the pipeline:
 
    ```powershell
-   Get-Content .env | Where-Object { $_ -match '^\s*[^#\s][^=]*=' } | ForEach-Object { $k, $v = $_ -split '=', 2; Set-Item "env:$($k.Trim())" $v.Trim() }
    python -m scripts.pipeline
    ```
-
-   dbt does not read `.env` itself, so load it once in each new PowerShell window.
 
 ## Running the pipeline
 
@@ -112,12 +144,12 @@ It runs these steps in order and stops if one of them fails:
 | Step | Command to run it alone | Result |
 |---|---|---|
 | 1. Ingest | `python -m ingest.run_all` | New and updated jobs in `raw.jobs` |
-| 2. Exchange rates | `dbt seed` | `fx_rates` table |
-| 3. Staging | `dbt run --select staging` | Cleaned jobs in `staging` |
+| 2. Exchange rates | `python -m scripts.dbt seed` | `fx_rates` table |
+| 3. Staging | `python -m scripts.dbt run --select staging` | Cleaned jobs in `staging` |
 | 4. Enrich | `python -m ingest.enrich` | Duplicates, skills and salaries in `enriched` |
-| 5. Build and test | `dbt build` | Analysis tables in `marts`, with data tests |
+| 5. Build and test | `python -m scripts.dbt build` | Analysis tables in `marts`, with data tests |
 
-Run the dbt commands from the `transform/` folder.
+`scripts.dbt` runs dbt on the database in `.env`.
 
 **Run only one pipeline at a time.** Two runs on the same database can block each other and fail. Before you run it on your computer, check that the [scheduled run](#scheduled-runs) is not active.
 
@@ -152,12 +184,21 @@ A variable set this way stays set until you close the PowerShell window. Clear i
 
 `.github/workflows/pipeline.yml` runs the pipeline on GitHub Actions every 6 hours, at 00:00, 06:00, 12:00 and 18:00 UTC. GitHub sometimes starts scheduled runs late. To start one by hand, open the **Actions** tab, choose **data-pipeline** and click **Run workflow**.
 
-It needs these repository secrets (**Settings > Secrets and variables > Actions**): `DATABASE_URL`, `DB_HOST`, `DB_PORT`, `DB_USER`, `DB_PASSWORD`, `DB_NAME` and `LLM_API_KEY`. `LLM_API_KEY` is not used yet, so it can be left out.
+It needs these repository secrets (**Settings > Secrets and variables > Actions**): `DATABASE_URL` and `LLM_API_KEY`. On Neon, use the direct address for `DATABASE_URL`: `neon connection-string` prints it. `LLM_API_KEY` is not used yet, so it can be left out.
 
 - **Migrations are not included.** After you merge a new migration, run `python scripts/migrate.py` yourself before the next scheduled run.
 - Schedules run from the `main` branch, so changes take effect after they are merged.
 - To run the latest code, always use **Run workflow**. **Re-run** on an old run uses the code from that time, and can rebuild the tables without newer columns.
 - A run is stopped after 30 minutes.
+
+## Sending new jobs to HireFlow
+
+At the end of a successful run, `scripts/webhook.py` sends the jobs that are new since the previous successful run. It is off unless `HIREFLOW_WEBHOOK_URL` and `WEBHOOK_SECRET` are set, on your computer in `.env` or on GitHub as repository secrets.
+
+- Each request holds up to 50 jobs, with the job board and the link to the original post.
+- The header `X-Signature` is the HMAC-SHA256 of the request body, made with the shared secret. HireFlow refuses a request with a wrong signature.
+- A failed request is tried 3 times. If it still fails, the pipeline logs a warning and finishes normally. Those jobs are not sent again.
+- HireFlow only suggests jobs to its users. It never applies.
 
 ## Running the API
 
@@ -186,16 +227,17 @@ Set these in `.env` on your computer, or as environment variables on a server.
 
 | Variable | Used by | Default | Value |
 |---|---|---|---|
-| `DATABASE_URL` | Everything except dbt | Required | Full connection string, for example `postgresql://user:password@host:5432/dbname?sslmode=require` |
-| `DB_HOST`, `DB_PORT`, `DB_USER`, `DB_PASSWORD`, `DB_NAME` | dbt | Required | The same database, split into parts |
+| `DATABASE_URL` | API | Required | Full connection string, for example `postgresql://user:password@host:5432/dbname?sslmode=require`. On Neon, the pooled address |
+| `DATABASE_URL_UNPOOLED` | Pipeline, dbt and migrations | `DATABASE_URL` | The direct address of the same database. On Neon, the one without `-pooler` |
 | `ARBEITNOW_MAX_PAGES` | Ingestion | 5 | Most pages fetched from Arbeitnow per run |
 | `HIMALAYAS_MAX_PAGES` | Ingestion | 50 | Most pages fetched from Himalayas per run, 20 jobs a page |
 | `REMOTIVE_MIN_HOURS` | Ingestion | 5 | Hours to wait before calling Remotive again |
 | `LLM_MAX_CALLS` | Enrichment | 50 | Most AI calls per run. Has no effect until the AI step is connected |
 | `LLM_API_KEY` | Not used yet | Empty | Leave empty |
+| `HIREFLOW_WEBHOOK_URL`, `WEBHOOK_SECRET` | Pipeline | Empty | See [Sending new jobs to HireFlow](#sending-new-jobs-to-hireflow) |
 | `ALLOWED_ORIGINS` | API | `http://localhost:3000` | Website addresses that may call the API from a browser, separated by commas |
 
-The website has its own setting, `NEXT_PUBLIC_API_URL`, in `web/.env.local`. See [web/README.md](web/README.md#settings).
+The website has its own settings in `web/.env.local`. See [web/README.md](web/README.md#settings).
 
 ## Job sources
 
@@ -244,7 +286,7 @@ For jobs with fewer than 3 matches, an AI model can suggest more skills from the
 | `enriched` | Enrichment | Duplicates, skills and salaries |
 | `marts` | dbt | Analysis tables. The API reads these |
 
-`public` also holds `schema_migrations` and `fx_rates`. The API reads `fx_rates` for the date of the exchange rates. The `staging` and `marts` tables are described in [transform/README.md](transform/README.md).
+`public` also holds `schema_migrations`, `fx_rates` and `user_skills`. The API reads `fx_rates` for the date of the exchange rates. The `staging` and `marts` tables are described in [transform/README.md](transform/README.md).
 
 ### Raw tables
 
@@ -281,17 +323,31 @@ In these tables, `job_key` is the source and the job's ID, for example `remotive
 | `enriched.job_salary` | job with a salary | `job_key`, `salary_min`, `salary_max`, `currency`, `period`, `period_inferred` |
 | `enriched.llm_skill_cache` | job description | `desc_hash`, `skills`, `created_at`. Avoids paying for the same AI call twice |
 
+### Saved skills
+
+`public.user_skills` holds the skills that visitors save on **My fit**, one row per user and skill. Only the website uses it, with its own role `web_app`, which can use no other table. Row-level security limits every query to the rows of the user in `app.user_id`, which the website sets from the signed-in session.
+
 ### Migrations
 
-Migrations are plain SQL files in `migrations/`. They create the `raw` and `enriched` tables. dbt creates everything in `staging` and `marts`.
+Migrations are plain SQL files in `migrations/`. They create the `raw`, `enriched` and `user_skills` tables. dbt creates everything in `staging` and `marts`.
 
 `scripts/migrate.py` applies the files in filename order. It records each one in `public.schema_migrations` and skips files already recorded there, so it is safe to run again. Each file runs in its own transaction: if a file fails, nothing from it is applied.
 
 To change the schema:
 
-1. Add a new file with the next number, for example `migrations/006_add_something.sql`. Never edit a file that has already been applied: the script does not run it again.
+1. Add a new file with the next number, for example `migrations/007_add_something.sql`. Never edit a file that has already been applied: the script does not run it again.
 2. Write SQL that can run more than once safely, for example `create table if not exists` and `add column if not exists`.
 3. Run `python scripts/migrate.py`.
+
+### Moving to another database
+
+1. Set `DATABASE_URL` and `DATABASE_URL_UNPOOLED` in `.env` to the new database, and open a new PowerShell window.
+2. Create the tables: `python scripts/migrate.py`
+3. Copy the collected jobs and the run log: `python scripts/copy_raw_data.py`. It asks for the old connection string, unless the old `DB_*` values are still in `.env`. It only reads from the old database, and stops if the new one already has jobs.
+4. Rebuild everything else: `python -m scripts.pipeline`
+5. Update `DATABASE_URL` in the GitHub repository secrets, and on the API's host.
+
+Do this while no scheduled run is active. Jobs collected in the old database after step 3 are not copied.
 
 ## Running the tests
 
@@ -305,12 +361,38 @@ The tests in `tests/` use fakes instead of the job APIs and the database, so the
 
 The data itself is checked by dbt tests, which run as part of the pipeline. See [transform/README.md](transform/README.md#tests).
 
+`tests/test_api_db.py` is skipped by default. It checks the API's SQL and the privacy of saved skills on a real database, filled with invented jobs. To run it, use a throwaway PostgreSQL in Docker and a new PowerShell window. Set **both** addresses, or the commands use the database in `.env`:
+
+```powershell
+docker run -d --name jmi-test -e POSTGRES_PASSWORD=postgres -p 127.0.0.1:55432:5432 postgres:18
+$env:DATABASE_URL = $env:DATABASE_URL_UNPOOLED = "postgresql://postgres:postgres@localhost:55432/postgres?sslmode=disable"
+$env:TEST_WITH_DB = "1"
+python scripts/migrate.py
+python -m scripts.load_fixtures
+python -m scripts.dbt seed
+python -m scripts.dbt run --select staging
+python -m ingest.enrich
+python -m scripts.dbt build
+python -m pytest
+```
+
+`scripts/load_fixtures.py` refuses a database that is not on your computer. Close the window and run `docker rm -f jmi-test` when you are done.
+
+The browser tests are described in [web/README.md](web/README.md#checks).
+
+## Continuous integration
+
+`.github/workflows/ci.yml` runs on every pull request. It fills a temporary PostgreSQL with the invented jobs, builds the tables, runs all the tests above, checks and builds the website, and runs the browser tests at desktop and phone width. It uses no secrets and never touches the real database.
+
 ## Project layout
 
 ```
 .
-├── .github/workflows/pipeline.yml  Runs the pipeline every 6 hours
+├── .github/workflows/
+│   ├── ci.yml              Tests every pull request
+│   └── pipeline.yml        Runs the pipeline every 6 hours
 ├── api/                    FastAPI app
+├── docs/deploy.md          How to put it online
 ├── eval/                   Measures skill extraction accuracy
 ├── ingest/
 │   ├── run_all.py          Runs every source and logs each run
@@ -322,16 +404,24 @@ The data itself is checked by dbt tests, which run as part of the pipeline. See 
 │   ├── skills.py           Finds skills using skills.yaml
 │   ├── salary.py           Reads salaries from text
 │   ├── llm.py              AI skill extraction (not connected yet)
-│   ├── db.py               Opens a database connection from DATABASE_URL
+│   ├── db.py               Opens a database connection
 │   └── test_connection.py  Prints the database version (not a test)
 ├── migrations/             SQL schema changes, applied in order
+├── reports/                Findings from the data
 ├── scripts/
+│   ├── copy_raw_data.py    Copies the collected jobs to a new database
+│   ├── dbt.py              Runs dbt on the database in .env
+│   ├── load_fixtures.py    Loads the invented jobs into a local test database
+│   ├── make_fixtures.py    Writes the invented jobs in tests/fixtures/
 │   ├── migrate.py          Applies new migrations
-│   └── pipeline.py         Runs the whole pipeline
+│   ├── pipeline.py         Runs the whole pipeline
+│   └── webhook.py          Sends new jobs to HireFlow
 ├── tests/                  pytest tests
 ├── transform/              dbt project
 ├── web/                    Next.js website
 ├── .env.example            Template for .env
+├── neon.ts                 Neon settings for the database branches
+├── package.json            Packages that neon.ts needs
 ├── pytest.ini
 └── requirements.txt
 ```
@@ -352,12 +442,19 @@ The data itself is checked by dbt tests, which run as part of the pipeline. See 
 ## Known limitations
 
 - **Skill accuracy has not been measured yet.** The dictionary can also match a word used in another sense, such as "excel in your role". See [eval/README.md](eval/README.md).
-- **Only the 21 skills in the dictionary are found.** Any other skill is not counted.
+- **Only the 21 skills in the dictionary are found.** Any other skill is not counted. About 4 in 10 jobs name at least one of them, and **My fit** counts only those jobs.
 - **Growth figures need about 8 weeks of data.** They also count only active jobs, so growth is overstated as older jobs close.
 - **Role families are broad.** They come from words in the job title. `web developer` includes any title with "engineer", such as "Field Engineer".
 - **A job counts as active only if it was seen in the last 3 days.** Arbeitnow and Himalayas are read up to a page limit, so a job that moves past the last page read can be marked inactive while it is still open.
 - **Salary ranges such as `$60-80k` are misread.** The minimum becomes 60, so it is left out.
 - **Exchange rates are fixed** until someone updates `transform/seeds/fx_rates.csv`.
+
+## What is next
+
+- Check the 100 labels by hand and publish the first accuracy score
+- Add more skills to the dictionary
+- Connect the AI step for jobs where few skills are found
+- Show rising skills, once there are 8 weeks of data
 
 ## Troubleshooting
 
@@ -373,9 +470,9 @@ Windows Smart App Control blocks the compiled library that psycopg 3 (`import ps
 
 Create `.env` from `.env.example` (see [Setup](#setup)), and run commands from the repository root.
 
-**dbt: `Env var required but not provided: 'DB_HOST'`**
+**dbt: `Env var required but not provided: 'DBT_HOST'`**
 
-dbt does not read `.env`. Load it into the session with the command in step 5 of [Setup](#setup).
+Run dbt with `python -m scripts.dbt` instead of `dbt`. It passes on the database from `.env`.
 
 **dbt: `canceling statement due to statement timeout`**
 
@@ -383,7 +480,7 @@ Usually another pipeline run is using the same tables. Wait for it to finish, th
 
 **dbt: `server does not support SSL, but SSL was required`**
 
-The dbt profile requires SSL. A local PostgreSQL without SSL is refused.
+The database has no SSL, which is normal for a local one. Add `?sslmode=disable` to its address.
 
 **`relation "marts.fct_jobs" does not exist`**
 

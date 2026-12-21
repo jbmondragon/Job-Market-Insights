@@ -12,12 +12,9 @@ jobs:
     timeout-minutes: 30
     env:
       DATABASE_URL: ${{ secrets.DATABASE_URL }}
-      DB_HOST: ${{ secrets.DB_HOST }}
-      DB_PORT: ${{ secrets.DB_PORT }}
-      DB_USER: ${{ secrets.DB_USER }}
-      DB_PASSWORD: ${{ secrets.DB_PASSWORD }}
-      DB_NAME: ${{ secrets.DB_NAME }}
       LLM_API_KEY: ${{ secrets.LLM_API_KEY }}
+      HIREFLOW_WEBHOOK_URL: ${{ secrets.HIREFLOW_WEBHOOK_URL }}
+      WEBHOOK_SECRET: ${{ secrets.WEBHOOK_SECRET }}
       ARBEITNOW_MAX_PAGES: "3"
       HIMALAYAS_MAX_PAGES: "50"
       LLM_MAX_CALLS: "50"

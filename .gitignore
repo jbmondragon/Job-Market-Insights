@@ -20,3 +20,5 @@ transform/.user.yml
 eval/to_label.csv
 eval/review.csv
 eval/labels_original.csv
+.neon
+node_modules/

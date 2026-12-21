@@ -11,6 +11,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.middleware.gzip import GZipMiddleware
 from fastapi.responses import JSONResponse
 from psycopg2.extras import RealDictCursor
+from pydantic import BaseModel, Field, field_validator
 from slowapi import Limiter, _rate_limit_exceeded_handler
 from slowapi.errors import RateLimitExceeded
 from slowapi.util import get_remote_address
@@ -156,6 +157,51 @@ def _quality():
                            pct_duplicates::float as pct_duplicates
                     from marts.mart_quality order by source""")
 
+class FitRequest(BaseModel):
+    skills: list[str] = Field(max_length=50)
+    role: str = Field("all", max_length=50)
+
+    @field_validator("skills")
+    @classmethod
+    def clean(cls, skills):
+        if any(len(s) > 50 for s in skills):
+            raise ValueError("A skill can have at most 50 characters")
+        return sorted({s.strip().lower() for s in skills} - {""})
+
+@cache()
+def _fit(role, skills):
+    # A job matches at 60% of its skills. Whole numbers (have * 10 >= total * 6) avoid rounding errors.
+    # A skill's extra_jobs are the jobs that do not match yet, but would with that one skill.
+    rows = fetch("""with jobs as (
+                        select job_key, count(*) as total,
+                               count(*) filter (where skill = any(%(skills)s::text[])) as have
+                        from marts.int_job_skills
+                        where %(role)s::text is null or role_family = %(role)s
+                        group by job_key
+                    ), totals as (
+                        select count(*)::int as jobs,
+                               count(*) filter (where have * 10 >= total * 6)::int as matched
+                        from jobs
+                    ), missing as (
+                        select s.skill, count(*)::int as skill_jobs,
+                               count(*) filter (where j.have * 10 < j.total * 6
+                                                  and (j.have + 1) * 10 >= j.total * 6)::int as extra_jobs
+                        from jobs j join marts.int_job_skills s using (job_key)
+                        where s.skill <> all(%(skills)s::text[])
+                        group by s.skill
+                    )
+                    select t.jobs, t.matched, m.skill, m.skill_jobs, m.extra_jobs
+                    from totals t left join missing m on m.extra_jobs > 0
+                    order by m.extra_jobs desc, m.skill_jobs desc, m.skill
+                    limit 3""", {"role": role, "skills": list(skills)})
+    jobs, matched = (rows[0]["jobs"], rows[0]["matched"]) if rows else (0, 0)
+    def pct(n):
+        return round(100 * n / jobs, 1) if jobs else 0.0
+    return {"jobs": jobs, "matched": matched, "coverage": pct(matched),
+            "learn": [{"skill": r["skill"], "share_pct": pct(r["skill_jobs"]),
+                       "extra_jobs": r["extra_jobs"], "extra_pct": pct(r["extra_jobs"])}
+                      for r in rows if r["skill"]]}
+
 @app.get("/health")
 def health():
     return {"ok": True}
@@ -188,6 +234,12 @@ def jobs(request: Request, q: str = Query("", max_length=100), role: str = "all"
          page_size: int = Query(20, ge=1, le=50)):
     """Canonical, active jobs. q searches the title and company."""
     return _jobs(q.strip(), one_role(role), skill or None, page, page_size)
+
+@app.post("/fit")
+@limiter.limit(RATE)
+def fit(request: Request, body: FitRequest):
+    """How many jobs match these skills, and up to 3 skills that would add the most."""
+    return _fit(one_role(body.role), tuple(body.skills))
 
 @app.get("/meta/filters")
 @limiter.limit(RATE)

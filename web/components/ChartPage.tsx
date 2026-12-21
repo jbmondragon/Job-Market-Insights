@@ -16,7 +16,7 @@ export function ChartPage({ title, description, searchParams, loading, children 
   return (
     <div className="space-y-6">
       <PageHeader title={title} description={description} />
-      <Suspense fallback={<div className="h-10" />}>
+      <Suspense fallback={<div className="h-11" />}>
         <RoleFilter />
       </Suspense>
       <Suspense fallback={loading}>

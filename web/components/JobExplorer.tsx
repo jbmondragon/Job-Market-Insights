@@ -54,7 +54,7 @@ function PageButton({ children, disabled, onClick }: { children: string; disable
       type="button"
       onClick={onClick}
       disabled={disabled}
-      className="h-10 cursor-pointer rounded-md border border-zinc-300 px-4 disabled:cursor-not-allowed disabled:opacity-50 dark:border-zinc-700"
+      className="h-11 cursor-pointer rounded-md border border-zinc-300 px-4 disabled:cursor-not-allowed disabled:opacity-50 dark:border-zinc-700"
     >
       {children}
     </button>
