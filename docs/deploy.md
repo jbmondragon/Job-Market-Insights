@@ -59,7 +59,7 @@ Type secrets only into the settings pages of these hosts, never into a file that
    neon neon-auth domain add https://<your-site>.vercel.app
    ```
 
-2. Neon sends the codes from a shared address that is meant for testing and has a low limit. For real visitors, add your own SMTP server under **Auth** in the Neon Console.
+2. Neon sends the codes from a shared address that is meant for testing and has a low limit. For real visitors, add your own SMTP server under **Settings**, **Better Auth** in the Neon Console.
 
 If the `web_app` role has no password yet, set one. It must exist before Neon can reset it. Run this in the Neon SQL Editor, with a long random value:
 
