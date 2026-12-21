@@ -11,3 +11,9 @@ sources:
             warn_after: {count: 12, period: hour}
             error_after: {count: 24, period: hour}
       - name: ingest_runs
+
+  - name: enriched
+    schema: enriched
+    tables:
+      - name: job_skills
+      - name: job_dedupe
