@@ -1,6 +1,7 @@
 import logging, traceback
-from ingest.sources import arbeitnow, himalayas
+from ingest.sources import arbeitnow, himalayas, remotive
 from ingest.db import get_conn
+from ingest.errors import SkipRun
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s [%(levelname)s] %(message)s")
 log = logging.getLogger("ingest")
@@ -8,6 +9,7 @@ log = logging.getLogger("ingest")
 SOURCES={
     "arbeitnow": arbeitnow.fetch,
     "himalayas": himalayas.fetch,
+    "remotive": remotive.fetch,
 } #for future use, sources
 
 def run_source(name, fetch_fn):
@@ -26,6 +28,14 @@ def run_source(name, fetch_fn):
                     (fetched, upserted, run_id),
                 )
             log.info("%s: fetched=%s upserted=%s", name, fetched, upserted)
+        except SkipRun as e:
+            conn.rollback()
+            with conn.cursor() as cur:
+                cur.execute(
+                    "update raw.ingest_runs set status='skipped', finished_at=now(), error=%s where id=%s",
+                    (str(e), run_id),
+                )
+            log.info("%s skipped: %s", name, e)
         except Exception:
             conn.rollback()
             with conn.cursor() as cur:
