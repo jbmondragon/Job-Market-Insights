@@ -2,8 +2,6 @@
 
 This dbt project models the raw job data that the ingestion loads into PostgreSQL. For the full pipeline and setup, see the [main README](../README.md).
 
-**Current status:** the project declares the raw tables as dbt sources and sets up the schema layout. It has no models yet.
-
 ## Layout
 
 | Path | What goes there | Built as | Schema |
@@ -14,6 +12,18 @@ This dbt project models the raw job data that the ingestion loads into PostgreSQ
 | `macros/generate_schema_name.sql` | Uses the schema names above as they are. Without it, dbt would name them `public_staging` and `public_marts` | | |
 
 In a model, read the raw tables with `{{ source('raw', 'jobs') }}` and `{{ source('raw', 'ingest_runs') }}`.
+
+## Marts
+
+| Table | One row per | What it shows |
+|---|---|---|
+| `fct_jobs` | job | Every job, with its role family and yearly salary in USD |
+| `int_job_skills` | job and skill | Skills of active jobs, without duplicates |
+| `mart_skill_share` | role and skill | Share of the role's jobs that ask for the skill. Role `all` covers every job |
+| `mart_rising_skills` | role and skill | Jobs posted in the last 28 days compared with the 28 days before |
+| `mart_salary_by_skill` | role and skill | Salary quartiles in USD. Skill `(all)` covers the whole role. `n` is the number of jobs with a salary |
+| `mart_skill_pairs` | role and skill pair | Jobs that ask for both skills |
+| `mart_quality` | source | Latest run, active jobs, and the percentage with a salary, with 3 or more skills, and that are duplicates |
 
 ## Exchange rates
 
