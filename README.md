@@ -111,8 +111,9 @@ The project uses only free, public job APIs. It does not scrape websites. Before
 |---|---|---|---|---|
 | `arbeitnow` | `https://www.arbeitnow.com/api/job-board-api` | Follows the `links.next` URL until there is none | `slug` | [Arbeitnow job board API](https://www.arbeitnow.com/blog/job-board-api) |
 | `himalayas` | `https://himalayas.app/jobs/api` | 20 jobs a page, follows `nextCursor` until there is none | `guid` | [Himalayas API](https://himalayas.app/api) |
+| `remotive` | `https://remotive.com/api/remote-jobs` | One request per run, no paging. Skipped if fetched in the last 5 hours (`REMOTIVE_MIN_HOURS`) | `id` | [Remotive API](https://github.com/remotive-com/remote-jobs-api) |
 
-Both sources pause between pages: 1 second for Arbeitnow and 1.5 seconds for Himalayas.
+The paged sources pause between pages: 1 second for Arbeitnow and 1.5 seconds for Himalayas.
 
 All HTTP requests go through `ingest/http.py`, which:
 
@@ -146,9 +147,9 @@ All ingested data is in the `raw` schema. The `enriched` schema is created for l
 | `id` | bigserial | Primary key |
 | `source` | text | Source name |
 | `started_at`, `finished_at` | timestamptz | `finished_at` is empty while running |
-| `status` | text | `running`, `success` or `failed`. A run that stays `running` was stopped before it finished |
+| `status` | text | `running`, `success`, `failed` or `skipped`. A run that stays `running` was stopped before it finished |
 | `rows_fetched`, `rows_upserted` | int | Jobs returned by the API, and jobs written |
-| `error` | text | Python traceback when the run failed |
+| `error` | text | Python traceback when the run failed, or the reason it was skipped |
 
 ### Migrations
 
