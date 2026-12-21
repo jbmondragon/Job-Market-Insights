@@ -14,7 +14,7 @@ A Next.js site that shows the results from the [API](../api/README.md) as charts
 
 ## Running it
 
-You need Node.js 20.9 or later, and the API running on port 8000 (see [Running the API](../README.md#running-the-api)). From this folder:
+You need Node.js 20.9 or later, and the API running on port 8000 (see [Running the API](../docs/technical.md#running-the-api)). From this folder:
 
 ```powershell
 npm install

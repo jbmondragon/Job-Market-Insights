@@ -1,6 +1,6 @@
 # API
 
-A read-only FastAPI app that serves the analysis tables in the `marts` schema. For the pipeline that builds them, see the [main README](../README.md).
+A read-only FastAPI app that serves the analysis tables in the `marts` schema. For the pipeline that builds them, see the [technical guide](../docs/technical.md).
 
 ## Running it
 
@@ -208,4 +208,4 @@ The cache and the rate limit are kept in memory, so each process has its own.
 python -m pytest tests/test_api.py
 ```
 
-The tests use a fake database. `tests/test_api_db.py` uses a real one, see [Running the tests](../README.md#running-the-tests).
+The tests use a fake database. `tests/test_api_db.py` uses a real one, see [Running the tests](../docs/technical.md#running-the-tests).

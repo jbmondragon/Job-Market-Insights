@@ -1,6 +1,6 @@
 # transform (dbt)
 
-This dbt project turns the raw job data into clean, tested tables for analysis. The [API](../api/README.md) reads them. For the full pipeline and setup, see the [main README](../README.md).
+This dbt project turns the raw job data into clean, tested tables for analysis. The [API](../api/README.md) reads them. For the full pipeline and setup, see the [technical guide](../docs/technical.md).
 
 ## Layout
 

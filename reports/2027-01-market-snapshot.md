@@ -53,4 +53,4 @@ Only 20% of postings have a usable salary. Himalayas gives one for 41.3% of its 
 - **Salaries are what employers advertise**, converted to US dollars at fixed rates and to a full year. Some pay periods were guessed from the size of the number. Groups with fewer than 20 salaries are left out.
 - The percentages by source in finding 5 include duplicate postings. The other figures do not.
 
-The [methodology](../README.md#how-the-data-is-made) explains every step.
+The [methodology](../docs/technical.md#how-the-data-is-made) explains every step.
