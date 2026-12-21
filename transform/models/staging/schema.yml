@@ -1,0 +1,21 @@
+version: 2
+
+models:
+  - name: int_jobs_unioned
+    columns:
+      - name: job_key
+        data_tests: [unique, not_null]
+      - name: source
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['arbeitnow', 'himalayas', 'remotive']
+      - name: title
+        data_tests: [not_null]
+      - name: job_url
+        data_tests: [not_null]
+      - name: posted_at
+        data_tests:
+          - not_null:
+              config:
+                severity: warn
