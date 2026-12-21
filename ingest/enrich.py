@@ -50,9 +50,25 @@ def run():
                 continue
             cur.executemany("insert into enriched.job_skills values (%s,%s,'llm') on conflict do nothing",
                             [(j["job_key"], s) for s in skills])
+        from ingest.salary import parse_salary
+        conn.execute("truncate enriched.job_salary")
+        srows = conn.execute("""select job_key, salary_raw, salary_min_raw, salary_max_raw,
+                                       salary_currency, salary_period
+                                from staging.int_jobs_unioned""").fetchall()
+        out = []
+        for key, raw, mn, mx, cur, per in srows:
+            if mn is not None or mx is not None:  # already structured (Himalayas)
+                out.append((key, mn or mx, mx or mn, (cur or "USD").upper(), per or "annual", per is None))
+            elif (p := parse_salary(raw)):
+                out.append((key, *p))
+        with conn.cursor() as cur:
+            cur.executemany("insert into enriched.job_salary values (%s,%s,%s,%s,%s,%s)", out)
+            
         conn.commit()
         log.info("jobs=%s dup_groups=%s llm_calls=%s", len(jobs),
                  len({c for c, _ in dups.values()}), calls)
+
+    
 
 if __name__ == "__main__":
     logging.basicConfig(level=logging.INFO)
