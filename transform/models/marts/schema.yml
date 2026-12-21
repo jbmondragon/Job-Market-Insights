@@ -7,3 +7,82 @@ models:
         data_tests: [unique, not_null]
       - name: canonical_job_key
         data_tests: [not_null]
+      - name: role_family
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['data analyst', 'virtual assistant', 'ai automation', 'web developer', 'other']
+
+  - name: int_job_skills
+    data_tests:
+      - unique:
+          name: unique_int_job_skills_key
+          arguments:
+            column_name: "job_key || '|' || skill"
+    columns:
+      - name: job_key
+        data_tests: [not_null]
+      - name: role_family
+        data_tests: [not_null]
+      - name: skill
+        data_tests: [not_null]
+
+  - name: mart_skill_share
+    data_tests:
+      - unique:
+          name: unique_mart_skill_share_key
+          arguments:
+            column_name: "role_family || '|' || skill"
+    columns:
+      - name: role_family
+        data_tests: [not_null]
+      - name: skill
+        data_tests: [not_null]
+      - name: share_pct
+        data_tests: [not_null]
+
+  - name: mart_rising_skills
+    data_tests:
+      - unique:
+          name: unique_mart_rising_skills_key
+          arguments:
+            column_name: "role_family || '|' || skill"
+    columns:
+      - name: role_family
+        data_tests: [not_null]
+      - name: skill
+        data_tests: [not_null]
+
+  - name: mart_salary_by_skill
+    data_tests:
+      - unique:
+          name: unique_mart_salary_by_skill_key
+          arguments:
+            column_name: "role_family || '|' || skill"
+    columns:
+      - name: role_family
+        data_tests: [not_null]
+      - name: skill
+        data_tests: [not_null]
+      - name: median_usd
+        data_tests: [not_null]
+
+  - name: mart_skill_pairs
+    data_tests:
+      - unique:
+          name: unique_mart_skill_pairs_key
+          arguments:
+            column_name: "role_family || '|' || skill_a || '|' || skill_b"
+    columns:
+      - name: role_family
+        data_tests: [not_null]
+      - name: skill_a
+        data_tests: [not_null]
+      - name: skill_b
+        data_tests: [not_null]
+
+  - name: mart_quality
+    columns:
+      - name: source
+        data_tests: [unique, not_null]

@@ -1,3 +1,5 @@
+{{ config(indexes=[{'columns': ['job_key']}]) }}
+
 with s as (
   select js.job_key,
          case js.period when 'hourly' then 2080 when 'weekly' then 52
@@ -18,7 +20,14 @@ select
   d.canonical_job_key, (u.job_key = d.canonical_job_key) as is_canonical,
   case when s_usd.min_usd between 5000 and 1000000 then s_usd.min_usd end as salary_min_usd,
   case when s_usd.max_usd between 5000 and 1000000 then s_usd.max_usd end as salary_max_usd,
-  s_usd.period_inferred as salary_period_inferred
+  s_usd.period_inferred as salary_period_inferred,
+  case
+    when u.title ~* '(data|business|bi|reporting) analyst|analytics' then 'data analyst'
+    when u.title ~* 'virtual assistant|executive assistant|admin(istrative)? assistant|\mva\M' then 'virtual assistant'
+    when u.title ~* 'automation|\mai\M|machine learning|\mml\M|llm|prompt' then 'ai automation'
+    when u.title ~* 'developer|engineer|front.?end|back.?end|full.?stack|\mweb\M' then 'web developer'
+    else 'other'
+  end as role_family
 from {{ ref('int_jobs_unioned') }} u
 left join {{ source('enriched', 'job_dedupe') }} d using (job_key)
 left join s_usd using (job_key)
