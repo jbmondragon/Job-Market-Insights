@@ -1,11 +1,12 @@
-import { formatDate, formatTime, type Summary } from '@/lib/data';
+import type { Summary } from '@/lib/data';
+import { formatDate, formatPercent, formatTime } from '@/lib/format';
 
 export function StatTiles({ summary }: { summary: Summary }) {
   const { active_jobs, companies, pct_with_salary, last_refresh_at } = summary;
   const tiles = [
     { label: 'Active jobs', value: active_jobs.toLocaleString('en-US') },
     { label: 'Companies', value: companies.toLocaleString('en-US') },
-    { label: 'With a salary', value: pct_with_salary === null ? 'No data' : `${pct_with_salary}%` },
+    { label: 'With a salary', value: formatPercent(pct_with_salary) },
     {
       label: 'Last refresh',
       value: last_refresh_at ? formatDate(last_refresh_at) : 'No data',

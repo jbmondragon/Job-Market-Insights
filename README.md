@@ -23,7 +23,7 @@ flowchart LR
 | Serve | `api/` | FastAPI app that reads the analysis tables |
 | Show | `web/` | Next.js website with the charts |
 
-**Current status:** the pipeline, the analysis tables, the API and the website's overview, salary and skill pages work. The website's jobs, quality and methodology pages are placeholders, and the AI step for skill extraction is not connected yet. See [Known limitations](#known-limitations).
+**Current status:** the pipeline, analysis tables, API and website pages are implemented. The AI step for skill extraction is not connected yet. See [Known limitations](#known-limitations).
 
 ## Contents
 
@@ -156,6 +156,7 @@ It needs these repository secrets (**Settings > Secrets and variables > Actions*
 
 - **Migrations are not included.** After you merge a new migration, run `python scripts/migrate.py` yourself before the next scheduled run.
 - Schedules run from the `main` branch, so changes take effect after they are merged.
+- To run the latest code, always use **Run workflow**. **Re-run** on an old run uses the code from that time, and can rebuild the tables without newer columns.
 - A run is stopped after 30 minutes.
 
 ## Running the API
@@ -387,6 +388,10 @@ The dbt profile requires SSL. A local PostgreSQL without SSL is refused.
 **`relation "marts.fct_jobs" does not exist`**
 
 The pipeline has not finished on this database yet. Run `python -m scripts.pipeline`.
+
+**`column "role_family" does not exist`** (or another column that is in the dbt model)
+
+An older version of the code rebuilt the tables, usually because an old GitHub Actions run was started again with **Re-run**. Start a new run with **Run workflow** on `main`.
 
 **uvicorn: `Could not import module "main"`**
 

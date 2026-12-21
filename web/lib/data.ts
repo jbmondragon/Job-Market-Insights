@@ -1,5 +1,6 @@
 import { io } from 'next/cache';
 import { api } from '@/lib/api';
+import { formatDate } from '@/lib/format';
 
 export type Summary = {
   active_jobs: number;
@@ -13,6 +14,32 @@ export type SkillShare = { skill: string; jobs: number; share_pct: number };
 export type SkillGrowth = { skill: string; recent: number; prior: number; growth_pct: number | null };
 export type Salary = { skill: string; n: number; p25_usd: number; median_usd: number; p75_usd: number };
 export type SkillPair = { skill_a: string; skill_b: string; jobs: number };
+export type Job = {
+  job_key: string;
+  source: string;
+  job_url: string | null;
+  title: string;
+  company: string;
+  location: string | null;
+  posted_at: string | null;
+  skills: string[];
+};
+export type JobResults = {
+  total: number;
+  page: number;
+  page_size: number;
+  items: Job[];
+};
+export type JobFilters = { roles: string[]; skills: string[] };
+export type SourceQuality = {
+  source: string;
+  last_run_status: string;
+  last_run_at: string;
+  active_jobs: number;
+  pct_with_salary: number | null;
+  pct_with_3_skills: number | null;
+  pct_duplicates: number | null;
+};
 
 type Role = string | undefined;
 export const getSummary = (role: Role) => api<Summary>('/meta/summary', { role });
@@ -20,12 +47,10 @@ export const getTopSkills = (role: Role) => api<SkillShare[]>('/skills/trending'
 export const getRisingSkills = (role: Role) => api<SkillGrowth[]>('/skills/rising', { role });
 export const getSalaries = (role: Role) => api<Salary[]>('/salaries', { role });
 export const getSkillPairs = (role: Role) => api<SkillPair[]>('/skills/pairs', { role, limit: '250' });
-
-export const formatDate = (value: string | number) =>
-  new Date(value).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
-
-export const formatTime = (value: string) =>
-  new Date(value).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', timeZone: 'UTC' });
+export const getJobFilters = () => api<JobFilters>('/meta/filters');
+export const getSourceQuality = () => api<SourceQuality[]>('/meta/quality');
+export const getJobs = ({ page, ...filters }: { q?: string; role: Role; skill?: string; page: number }) =>
+  api<JobResults>('/jobs', { ...filters, page: String(page), page_size: '25' });
 
 /**
  * The date growth can first be measured, or null once it has passed. Jobs older than the

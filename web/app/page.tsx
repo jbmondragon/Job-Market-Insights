@@ -35,6 +35,7 @@ async function Overview({ role }: { role: string | undefined }) {
       <ChartCard
         title="Top skills"
         note="Share of active jobs that ask for each skill. One job can ask for several skills."
+        csv={{ name: 'top-skills', role, rows: top.map(({ skill, jobs, share_pct }) => ({ skill, jobs, share_pct })) }}
         table={top.length > 0 && (
           <DataTable
             caption="Top skills"
@@ -48,6 +49,11 @@ async function Overview({ role }: { role: string | undefined }) {
       <ChartCard
         title="Rising skills"
         note="Compares the last 4 weeks with the 4 weeks before. Only skills with 20+ jobs are shown."
+        csv={{
+          name: 'rising-skills',
+          role,
+          rows: availableFrom ? [] : growing.map(({ skill, growth_pct, recent, prior }) => ({ skill, growth_pct, recent, prior })),
+        }}
         table={!availableFrom && growing.length > 0 && (
           <DataTable
             caption="Rising skills"
