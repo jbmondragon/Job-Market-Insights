@@ -82,17 +82,17 @@ def _trending(role, limit):
 def _rising(role):
     return fetch("""select role_family, skill, recent, prior, growth_pct::float as growth_pct
                     from marts.mart_rising_skills
-                    where %(role)s::text is null or role_family = %(role)s
-                    order by growth_pct desc nulls last, recent desc, role_family, skill""", {"role": role})
+                    where role_family = %s
+                    order by growth_pct desc nulls last, recent desc, skill""", (role or "all",))
 
 @cache()
 def _salaries(role, skill):
     return fetch("""select role_family, skill, n, p25_usd::int as p25_usd,
                            median_usd::int as median_usd, p75_usd::int as p75_usd
                     from marts.mart_salary_by_skill
-                    where (%(role)s::text is null or role_family = %(role)s)
+                    where role_family = %(role)s
                       and (%(skill)s::text is null or skill = %(skill)s)
-                    order by n desc, role_family, skill""", {"role": role, "skill": skill})
+                    order by n desc, skill""", {"role": role or "all", "skill": skill})
 
 @cache()
 def _pairs(role, limit):
@@ -134,6 +134,20 @@ def _filters():
     skills = fetch("select distinct skill from marts.int_job_skills order by 1")
     return {"roles": [r["role_family"] for r in roles], "skills": [s["skill"] for s in skills]}
 
+@cache()
+def _summary(role):
+    return fetch("""select count(*) as active_jobs,
+                           count(distinct lower(company)) as companies,
+                           round(100.0 * count(*) filter (where salary_min_usd is not null or salary_max_usd is not null)
+                                 / nullif(count(*), 0), 1)::float as pct_with_salary,
+                           (select max(last_run_at) from marts.mart_quality
+                            where last_run_status = 'success') as last_refresh_at,
+                           (select min(first_seen_at) from marts.fct_jobs) as data_since,
+                           (select min(as_of)::text from public.fx_rates) as fx_as_of
+                    from marts.fct_jobs
+                    where is_canonical and is_active
+                      and (%(role)s::text is null or role_family = %(role)s)""", {"role": role})[0]
+
 @cache(maxsize=1)
 def _quality():
     return fetch("""select source, last_run_status, last_run_at, active_jobs,
@@ -158,7 +172,7 @@ def rising(request: Request, role: str = "all"):
 
 @app.get("/skills/pairs")
 @limiter.limit(RATE)
-def pairs(request: Request, role: str = "all", limit: int = Query(20, ge=1, le=50)):
+def pairs(request: Request, role: str = "all", limit: int = Query(20, ge=1, le=250)):
     return _pairs(one_role(role), limit)
 
 @app.get("/salaries")
@@ -179,6 +193,12 @@ def jobs(request: Request, q: str = Query("", max_length=100), role: str = "all"
 @limiter.limit(RATE)
 def filters(request: Request):
     return _filters()
+
+@app.get("/meta/summary")
+@limiter.limit(RATE)
+def summary(request: Request, role: str = "all"):
+    """data_since is when collection started. fx_as_of is the date of the exchange rates."""
+    return _summary(one_role(role))
 
 @app.get("/meta/quality")
 @limiter.limit(RATE)

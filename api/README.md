@@ -31,6 +31,7 @@ Every endpoint uses `GET` and returns JSON.
 | `/salaries` | `role`, `skill` | Yearly salary quartiles in US dollars |
 | `/jobs` | `q`, `role`, `skill`, `page`, `page_size` | Active jobs without duplicates, newest first |
 | `/meta/filters` | | The roles and skills you can filter by |
+| `/meta/summary` | `role` | Headline numbers: active jobs, companies, share with a salary and last refresh |
 | `/meta/quality` | | Latest run and data quality for each source |
 
 ### Parameters
@@ -39,7 +40,7 @@ Every endpoint uses `GET` and returns JSON.
 |---|---|---|
 | `role` | `all` | `all`, or a role from `/meta/filters`, such as `data analyst` |
 | `skill` | None | A skill from `/meta/filters`, such as `python`. `/salaries` also accepts `(all)` |
-| `limit` | 20 | 1 to 50 |
+| `limit` | 20 | 1 to 50, or up to 250 for `/skills/pairs` |
 | `q` | Empty | Text to find in the job title or company, up to 100 characters |
 | `page` | 1 | 1 to 10,000 |
 | `page_size` | 20 | 1 to 50 |
@@ -64,7 +65,7 @@ GET /skills/trending?role=data analyst&limit=1
 [{"role_family": "web developer", "skill": "python", "recent": 167, "prior": 0, "growth_pct": null}]
 ```
 
-`recent` and `prior` are the number of jobs in each 28-day period. `growth_pct` is `null` when `prior` is 0. Skills with fewer than 20 jobs across both periods are left out. With `role=all`, each role has its own rows.
+`recent` and `prior` are the number of jobs in each 28-day period. `growth_pct` is `null` when `prior` is 0. Skills with fewer than 20 jobs across both periods are left out. The figures mean nothing until 8 weeks after `data_since` in `/meta/summary`, because older jobs were never collected.
 
 ### `/skills/pairs`
 
@@ -85,7 +86,7 @@ GET /salaries?role=web developer&skill=python
   "p25_usd": 111619, "median_usd": 165650, "p75_usd": 210000}]
 ```
 
-`n` is the number of jobs behind the figures. Show it next to them, because some groups have only a few jobs. The skill `(all)` covers every job in the role. With `role=all`, each role has its own rows.
+`n` is the number of jobs behind the figures. Show it next to them, because some groups have only a few jobs. The skill `(all)` covers every job in the role.
 
 ### `/jobs`
 
@@ -131,6 +132,16 @@ When you show a job, name its `source` and link to its `job_url`.
 
 Both lists are shortened here. Only roles and skills found in current jobs are included.
 
+### `/meta/summary`
+
+```json
+{"active_jobs": 1907, "companies": 1054, "pct_with_salary": 27.6,
+ "last_refresh_at": "2026-12-21T07:36:25.999522+00:00",
+ "data_since": "2026-12-21T04:51:33.120000+00:00", "fx_as_of": "2026-12-21"}
+```
+
+The numbers above are examples. `data_since` is when collection started, and `fx_as_of` is the date of the exchange rates.
+
 ### `/meta/quality`
 
 ```json
@@ -163,7 +174,7 @@ Start command, from the repository root:
 uvicorn api.main:app --host 0.0.0.0 --port $PORT
 ```
 
-1. Set `DATABASE_URL`. The API only reads the `marts` tables, so a database user with read-only access to that schema is enough.
+1. Set `DATABASE_URL`. The API only reads the `marts` tables and `public.fx_rates`, so a database user with read-only access to those is enough.
 2. Set `ALLOWED_ORIGINS` to your website's address, for example `https://example.com`, with no slash at the end. Otherwise browsers block the website from calling the API.
 3. Check how your host passes on visitor IP addresses. Behind a proxy, every visitor can appear to have the same address and share one rate limit. uvicorn's `--forwarded-allow-ips` option sets which proxies to trust. Do not trust every address (`*`) unless the app can be reached only through the proxy.
 

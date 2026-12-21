@@ -1,6 +1,7 @@
 {{ config(indexes=[{'columns': ['role_family', 'skill']}]) }}
 
 -- Yearly USD salary quartiles, using the midpoint of each job's range.
+-- role_family = 'all' covers every role.
 -- skill = '(all)' covers every job in the role, including jobs with no detected skills.
 with paid as (
   select job_key, role_family, (salary_min_usd + salary_max_usd) / 2 as salary_usd
@@ -15,9 +16,9 @@ job_skill as (
   union all
   select role_family, '(all)', salary_usd from paid
 )
-select role_family, skill, count(*) as n,
+select coalesce(role_family, 'all') as role_family, skill, count(*) as n,
        round((percentile_cont(0.25) within group (order by salary_usd))::numeric) as p25_usd,
        round((percentile_cont(0.5)  within group (order by salary_usd))::numeric) as median_usd,
        round((percentile_cont(0.75) within group (order by salary_usd))::numeric) as p75_usd
 from job_skill
-group by 1, 2
+group by grouping sets ((role_family, skill), (skill))

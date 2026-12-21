@@ -42,8 +42,8 @@ The marts need the `enriched` tables, and enrichment (`ingest/enrich.py`) needs 
 | `fct_jobs` | job | Every job, with its role family and yearly salary in USD |
 | `int_job_skills` | job and skill | Skills of active jobs, without duplicates |
 | `mart_skill_share` | role and skill | Share of the role's jobs that ask for the skill. Role `all` covers every job |
-| `mart_rising_skills` | role and skill | Jobs posted in the last 28 days compared with the 28 days before |
-| `mart_salary_by_skill` | role and skill | Salary quartiles in USD. Skill `(all)` covers the whole role. `n` is the number of jobs with a salary |
+| `mart_rising_skills` | role and skill | Jobs posted in the last 28 days compared with the 28 days before. Role `all` covers every job |
+| `mart_salary_by_skill` | role and skill | Salary quartiles in USD. Skill `(all)` covers the whole role, and role `all` covers every job. `n` is the number of jobs with a salary |
 | `mart_skill_pairs` | role and skill pair | Jobs that ask for both skills |
 | `mart_quality` | source | Latest run, active jobs, and the percentage with a salary, with 3 or more skills, and that are duplicates |
 
