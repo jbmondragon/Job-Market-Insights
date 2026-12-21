@@ -49,8 +49,12 @@ def run_source(name, fetch_fn):
         conn.close()
 
 
-if __name__ == "__main__":
+def main():
     if not SOURCES:
         log.warning("No sources defined. Nothing to run.")
     for name, fn in SOURCES.items():
         run_source(name, fn)
+
+
+if __name__ == "__main__":
+    main()
