@@ -32,6 +32,7 @@ async function PairChart({ role }: { role: string | undefined }) {
     <ChartCard
       title="Skills that go together"
       note="Each square is the number of jobs that ask for both the skill on the left and the skill at the top. A stronger colour means more jobs. Shows up to 15 of the most requested skills."
+      csv={{ name: 'skill-pairs', role, rows: pairs.map(({ skill_a, skill_b, jobs }) => ({ skill_a, skill_b, jobs })) }}
       table={pairs.length > 0 && (
         <DataTable
           caption="Skill pairs"

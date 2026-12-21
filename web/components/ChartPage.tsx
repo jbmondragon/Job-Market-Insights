@@ -1,6 +1,6 @@
 import { Suspense, type ReactNode } from 'react';
-import { FilterBar } from '@/components/FilterBar';
 import { PageHeader } from '@/components/PageHeader';
+import { RoleFilter } from '@/components/RoleFilter';
 import { readFilters, type SearchParams } from '@/lib/filters';
 
 type Props = {
@@ -17,7 +17,7 @@ export function ChartPage({ title, description, searchParams, loading, children 
     <div className="space-y-6">
       <PageHeader title={title} description={description} />
       <Suspense fallback={<div className="h-10" />}>
-        <FilterBar show={['role']} />
+        <RoleFilter />
       </Suspense>
       <Suspense fallback={loading}>
         <ByRole searchParams={searchParams} loading={loading}>{children}</ByRole>
@@ -29,5 +29,5 @@ export function ChartPage({ title, description, searchParams, loading, children 
 async function ByRole({ searchParams, loading, children }: Pick<Props, 'searchParams' | 'loading' | 'children'>) {
   const { role } = await readFilters(searchParams);
   // The key shows the loading state again when the role changes.
-  return <Suspense key={role?.value ?? 'all'} fallback={loading}>{children(role?.value)}</Suspense>;
+  return <Suspense key={role ?? 'all'} fallback={loading}>{children(role)}</Suspense>;
 }

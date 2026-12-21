@@ -7,7 +7,9 @@ A Next.js site that shows the results from the [API](../api/README.md) as charts
 | `/` | Summary tiles, top skills and rising skills |
 | `/salaries` | Salary range and median for each skill |
 | `/skills` | Which skills appear together in the same job |
-| `/jobs`, `/quality`, `/methodology` | Placeholders, not built yet |
+| `/jobs` | Searchable, filterable, paginated job listings linking to their source |
+| `/quality` | Latest ingestion status and per-source data quality |
+| `/methodology` | Collection, cleaning and chart definitions |
 
 ## Running it
 
@@ -48,7 +50,7 @@ There are no automated tests for the website yet.
 | `app/` | One folder per page |
 | `components/` | Charts, filters and layout |
 | `lib/data.ts` | One function for each API call the charts use |
-| `lib/filters.ts` | The role and date options, and how they are read from the URL |
+| `lib/filters.ts` | The role options, and how every filter is read from the URL |
 
 ## Good to know
 

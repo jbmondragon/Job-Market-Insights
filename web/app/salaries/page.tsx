@@ -5,8 +5,9 @@ import { DataTable } from '@/components/DataTable';
 import { Loading } from '@/components/Loading';
 import { Placeholder } from '@/components/Placeholder';
 import { SalaryRanges } from '@/components/SalaryRanges';
-import { formatDate, getSalaries, getSummary } from '@/lib/data';
+import { getSalaries, getSummary } from '@/lib/data';
 import { NO_DATA } from '@/lib/filters';
+import { formatDate } from '@/lib/format';
 
 export const metadata: Metadata = { title: 'Salaries' };
 
@@ -37,6 +38,11 @@ async function SalaryChart({ role }: { role: string | undefined }) {
     <ChartCard
       title="Salary range by skill"
       note={`Half of the salaries fall inside each bar. Ranges with fewer than ${MIN_SALARIES} salaries are hidden. Annual USD, converted at fixed rates${rates}. Some periods are inferred.`}
+      csv={{
+        name: 'salary-ranges',
+        role,
+        rows: rows.map(({ skill, n, p25_usd, median_usd, p75_usd }) => ({ skill, n, p25_usd, median_usd, p75_usd })),
+      }}
       table={rows.length > 0 && (
         <DataTable
           caption="Salary range by skill, in US dollars a year"
