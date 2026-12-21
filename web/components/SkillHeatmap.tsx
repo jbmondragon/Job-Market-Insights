@@ -4,7 +4,7 @@ import dynamic from 'next/dynamic';
 import { useSyncExternalStore } from 'react';
 import type { EChartsOption } from 'echarts';
 
-const ReactECharts = dynamic(() => import('echarts-for-react'), {
+const HeatmapChart = dynamic(() => import('@/components/HeatmapChart'), {
   ssr: false,
   loading: () => <div className="h-full w-full" />,
 });
@@ -142,11 +142,7 @@ export function SkillHeatmap({
       aria-label="Heatmap of how many jobs ask for each pair of skills"
     >
       <div className="min-w-[640px]" style={{ height }}>
-        <ReactECharts
-          option={option}
-          style={{ width: '100%', height }}
-          notMerge
-        />
+        <HeatmapChart option={option} height={height} />
       </div>
     </div>
   );

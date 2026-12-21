@@ -1,5 +1,5 @@
 import { io } from 'next/cache';
-import { api } from '@/lib/api';
+import { api, apiPost } from '@/lib/api';
 import { formatDate } from '@/lib/format';
 
 export type Summary = {
@@ -31,6 +31,12 @@ export type JobResults = {
   items: Job[];
 };
 export type JobFilters = { roles: string[]; skills: string[] };
+export type Fit = {
+  jobs: number;
+  matched: number;
+  coverage: number;
+  learn: { skill: string; share_pct: number; extra_jobs: number; extra_pct: number }[];
+};
 export type SourceQuality = {
   source: string;
   last_run_status: string;
@@ -48,6 +54,7 @@ export const getRisingSkills = (role: Role) => api<SkillGrowth[]>('/skills/risin
 export const getSalaries = (role: Role) => api<Salary[]>('/salaries', { role });
 export const getSkillPairs = (role: Role) => api<SkillPair[]>('/skills/pairs', { role, limit: '250' });
 export const getJobFilters = () => api<JobFilters>('/meta/filters');
+export const getFit = (role: Role, skills: string[]) => apiPost<Fit>('/fit', { role, skills });
 export const getSourceQuality = () => api<SourceQuality[]>('/meta/quality');
 export const getJobs = ({ page, ...filters }: { q?: string; role: Role; skill?: string; page: number }) =>
   api<JobResults>('/jobs', { ...filters, page: String(page), page_size: '25' });

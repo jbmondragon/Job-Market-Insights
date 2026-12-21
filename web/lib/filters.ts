@@ -10,6 +10,7 @@ export const ROLES = [
 ];
 
 export const MAX_SEARCH_LENGTH = 100; // the API rejects longer searches
+export const MAX_SKILLS = 50; // the API rejects longer lists
 
 export const NO_DATA = 'Not enough data for this filter';
 

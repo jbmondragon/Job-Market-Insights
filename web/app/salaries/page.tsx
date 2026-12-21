@@ -4,7 +4,7 @@ import { ChartPage } from '@/components/ChartPage';
 import { DataTable } from '@/components/DataTable';
 import { Loading } from '@/components/Loading';
 import { Placeholder } from '@/components/Placeholder';
-import { SalaryRanges } from '@/components/SalaryRanges';
+import { SalaryRanges } from '@/components/LazyCharts';
 import { getSalaries, getSummary } from '@/lib/data';
 import { NO_DATA } from '@/lib/filters';
 import { formatDate } from '@/lib/format';

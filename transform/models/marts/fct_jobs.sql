@@ -1,4 +1,7 @@
-{{ config(indexes=[{'columns': ['job_key']}]) }}
+{{ config(indexes=[
+    {'columns': ['job_key']},
+    {'columns': ['is_canonical', 'is_active', 'role_family', 'posted_at']}
+]) }}
 
 with s as (
   select js.job_key,

@@ -13,7 +13,7 @@ export function Select({ label, all, options, value, onChange }: Props) {
       aria-label={label}
       value={options.some((o) => o.value === value) ? value : ''}
       onChange={(e) => onChange(e.target.value)}
-      className="h-10 max-w-full rounded-md border border-zinc-300 bg-background px-3 text-sm dark:border-zinc-700"
+      className="h-11 max-w-full rounded-md border border-zinc-300 bg-background px-3 text-sm dark:border-zinc-700"
     >
       <option value="">{all}</option>
       {options.map((o) => (

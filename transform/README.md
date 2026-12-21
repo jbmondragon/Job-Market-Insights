@@ -107,37 +107,23 @@ Rates by [Exchange Rate API](https://www.exchangerate-api.com).
 
 ## Connection
 
-`profiles.yml` is in this folder and holds no secrets: it reads every connection detail from environment variables.
+`profiles.yml` is in this folder and holds no secrets. It reads the connection details from `DBT_*` environment variables, which `scripts/dbt.py` fills in from the database address in `.env`.
 
-| Variable | Meaning |
-|---|---|
-| `DB_HOST` | Database host |
-| `DB_PORT` | Port, usually `5432` |
-| `DB_USER`, `DB_PASSWORD` | Login |
-| `DB_NAME` | Database name |
-
-The profile sets `sslmode: require`, which hosted databases such as Supabase and Neon support. A local PostgreSQL without SSL refuses the connection with `server does not support SSL, but SSL was required`.
+The connection uses SSL unless the address says otherwise. For a local PostgreSQL without SSL, add `?sslmode=disable` to `DATABASE_URL`.
 
 ## Running dbt
 
-dbt does not read `.env`, so load it into your PowerShell session first. From the repository root, with the virtual environment active:
-
-```powershell
-Get-Content .env | Where-Object { $_ -match '^\s*[^#\s][^=]*=' } | ForEach-Object { $k, $v = $_ -split '=', 2; Set-Item "env:$($k.Trim())" $v.Trim() }
-cd transform
-```
-
-The variables stay set until you close the window. Then:
+Run these from the repository root, with the virtual environment active:
 
 | Command | What it does |
 |---|---|
-| `dbt debug` | Checks the profile and the database connection |
-| `dbt parse` | Checks the project files without connecting |
-| `dbt seed` | Loads the exchange rates |
-| `dbt run` | Builds the models |
-| `dbt test` | Runs the data tests |
-| `dbt build` | Loads the seed, then builds and tests the models in dependency order |
-| `dbt source freshness` | Checks how recently jobs were seen |
+| `python -m scripts.dbt debug` | Checks the profile and the database connection |
+| `python -m scripts.dbt parse` | Checks the project files without connecting |
+| `python -m scripts.dbt seed` | Loads the exchange rates |
+| `python -m scripts.dbt run` | Builds the models |
+| `python -m scripts.dbt test` | Runs the data tests |
+| `python -m scripts.dbt build` | Loads the seed, then builds and tests the models in dependency order |
+| `python -m scripts.dbt source freshness` | Checks how recently jobs were seen |
 
 On a new database, run `python scripts/migrate.py` and then `python -m scripts.pipeline` first, so that the tables dbt reads exist and have data.
 

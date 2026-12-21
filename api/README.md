@@ -20,7 +20,7 @@ There is no page at `/`, so opening http://localhost:8000 returns 404.
 
 ## Endpoints
 
-Every endpoint uses `GET` and returns JSON.
+Every endpoint returns JSON. All use `GET`, except `/fit`.
 
 | Endpoint | Parameters | Returns |
 |---|---|---|
@@ -30,6 +30,7 @@ Every endpoint uses `GET` and returns JSON.
 | `/skills/pairs` | `role`, `limit` | Skills that are most often asked for together |
 | `/salaries` | `role`, `skill` | Yearly salary quartiles in US dollars |
 | `/jobs` | `q`, `role`, `skill`, `page`, `page_size` | Active jobs without duplicates, newest first |
+| `POST /fit` | `skills`, `role` in the body | How many jobs match these skills, and what to learn next |
 | `/meta/filters` | | The roles and skills you can filter by |
 | `/meta/summary` | `role` | Headline numbers: active jobs, companies, share with a salary and last refresh |
 | `/meta/quality` | | Latest run and data quality for each source |
@@ -124,6 +125,25 @@ The job above is made up. `total` is the number of matching jobs across all page
 
 When you show a job, name its `source` and link to its `job_url`.
 
+### `POST /fit`
+
+```json
+{ "skills": ["python", "sql"], "role": "data analyst" }
+```
+
+`skills` can have up to 50 names of up to 50 characters. `role` is optional.
+
+```json
+{
+  "jobs": 1137, "matched": 234, "coverage": 20.6,
+  "learn": [{ "skill": "excel", "share_pct": 22.5, "extra_jobs": 169, "extra_pct": 14.9 }]
+}
+```
+
+- A job matches when the given skills cover at least 60% of the skills it asks for. `coverage` is the percent of `jobs` that match.
+- `learn` has up to 3 skills. `extra_jobs` is how many more jobs would match with that one skill, and `share_pct` is how many of the jobs ask for it.
+- Only jobs with at least one known skill are counted, so `share_pct` is higher than in `/skills/trending`, which counts every active job.
+
 ### `/meta/filters`
 
 ```json
@@ -168,6 +188,8 @@ The percentages are of the source's active jobs, including duplicates.
 
 ## Deploying
 
+[docs/deploy.md](../docs/deploy.md) has the steps for Render. For any other host:
+
 Start command, from the repository root:
 
 ```bash
@@ -186,4 +208,4 @@ The cache and the rate limit are kept in memory, so each process has its own.
 python -m pytest tests/test_api.py
 ```
 
-The tests use a fake database.
+The tests use a fake database. `tests/test_api_db.py` uses a real one, see [Running the tests](../README.md#running-the-tests).

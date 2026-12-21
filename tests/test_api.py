@@ -14,7 +14,7 @@ def calls(monkeypatch):
         return [{"n": 0}] if "count(*) as n" in sql or "data_since" in sql else []
     monkeypatch.setattr(main, "fetch", fake_fetch)
     for fn in (main._trending, main._rising, main._salaries, main._pairs,
-               main._jobs, main._filters, main._summary, main._quality):
+               main._jobs, main._filters, main._summary, main._quality, main._fit):
         fn.cache.clear()
     main.limiter.reset()
     return recorded
@@ -56,6 +56,26 @@ def test_repeat_requests_use_the_cache(client, calls):
     client.get("/skills/pairs?role=other")
     client.get("/skills/pairs?role=other")
     assert len(calls) == 1
+
+def test_fit_cleans_the_skills(client, calls):
+    client.post("/fit", json={"skills": [" SQL ", "sql", "Python", ""], "role": "data analyst"})
+    assert calls[0][1] == {"role": "data analyst", "skills": ["python", "sql"]}
+
+def test_fit_without_jobs(client, calls):
+    body = client.post("/fit", json={"skills": ["sql"]}).json()
+    assert body == {"jobs": 0, "matched": 0, "coverage": 0.0, "learn": []}
+
+def test_fit_percentages(client, calls, monkeypatch):
+    monkeypatch.setattr(main, "fetch", lambda sql, params: [
+        {"jobs": 8, "matched": 3, "skill": "python", "skill_jobs": 4, "extra_jobs": 2}])
+    assert client.post("/fit", json={"skills": ["sql"]}).json() == {
+        "jobs": 8, "matched": 3, "coverage": 37.5,
+        "learn": [{"skill": "python", "share_pct": 50.0, "extra_jobs": 2, "extra_pct": 25.0}]}
+
+@pytest.mark.parametrize("skills", [["x" * 51], [str(n) for n in range(51)], "sql", None])
+def test_fit_rejects_bad_skills(client, calls, skills):
+    assert client.post("/fit", json={"skills": skills}).status_code == 422
+    assert calls == []
 
 def test_rate_limit(client, calls):
     codes = [client.get("/meta/quality").status_code for _ in range(61)]

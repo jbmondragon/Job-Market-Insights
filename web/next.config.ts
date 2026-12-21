@@ -5,6 +5,7 @@ const nextConfig: NextConfig = {
   cacheComponents: true,
   partialPrefetching: true,
   turbopack: {
+    root: import.meta.dirname, // the repo root has its own package-lock.json
     rules: {
       "*.css": {
         loaders: ["@tailwindcss/turbopack"],

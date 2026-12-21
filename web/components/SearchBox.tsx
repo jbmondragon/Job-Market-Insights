@@ -26,7 +26,7 @@ export function SearchBox({ value, onSearch }: { value: string; onSearch: (text:
         window.clearTimeout(timer.current);
         timer.current = window.setTimeout(() => onSearch(text), 400);
       }}
-      className="h-10 min-w-56 flex-1 rounded-md border border-zinc-300 bg-background px-3 text-sm dark:border-zinc-700"
+      className="h-11 min-w-56 flex-1 rounded-md border border-zinc-300 bg-background px-3 text-sm dark:border-zinc-700"
     />
   );
 }

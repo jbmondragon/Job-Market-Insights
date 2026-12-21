@@ -1,0 +1,402 @@
+[
+  {
+    "guid": "fixture-himalayas-1",
+    "title": "Senior Data Analyst",
+    "companyName": "Northstar Labs",
+    "locationRestrictions": [
+      "United States"
+    ],
+    "_days_ago": 25,
+    "expiryDateDays": 175,
+    "description": "Senior Data Analyst role using Python SQL Tableau. Work remotely with a collaborative team.",
+    "applicationLink": "https://www.example.com/himalayas/1",
+    "categories": [
+      "Data Analyst"
+    ],
+    "employmentType": "Full Time",
+    "minSalary": 90000,
+    "maxSalary": 125000,
+    "currency": "USD",
+    "salaryPeriod": "year"
+  },
+  {
+    "guid": "fixture-himalayas-2",
+    "title": "Senior Virtual Assistant",
+    "companyName": "Invented Company 22",
+    "locationRestrictions": [
+      "Worldwide"
+    ],
+    "_days_ago": 83,
+    "expiryDateDays": 118,
+    "description": "Senior Virtual Assistant role using Google Sheets Customer Support. Work remotely with a collaborative team.",
+    "applicationLink": "https://www.example.com/himalayas/2",
+    "categories": [
+      "Virtual Assistant"
+    ],
+    "employmentType": "Full Time",
+    "minSalary": 93000,
+    "maxSalary": 129000,
+    "currency": "USD",
+    "salaryPeriod": "year"
+  },
+  {
+    "guid": "fixture-himalayas-3",
+    "title": "AI Automation Specialist",
+    "companyName": "Invented Company 23",
+    "locationRestrictions": [
+      "United States"
+    ],
+    "_days_ago": 84,
+    "expiryDateDays": 176,
+    "description": "AI Automation Specialist role using n8n Zapier Python. Work remotely with a collaborative team.",
+    "applicationLink": "https://www.example.com/himalayas/3",
+    "categories": [
+      "AI Automation Specialist"
+    ],
+    "employmentType": "Full Time",
+    "minSalary": 96000,
+    "maxSalary": 133000,
+    "currency": "USD",
+    "salaryPeriod": "year"
+  },
+  {
+    "guid": "fixture-himalayas-4",
+    "title": "Web Developer",
+    "companyName": "Invented Company 24",
+    "locationRestrictions": [
+      "Worldwide"
+    ],
+    "_days_ago": 38,
+    "expiryDateDays": 164,
+    "description": "Web Developer role using React JavaScript Docker. Work remotely with a collaborative team.",
+    "applicationLink": "https://www.example.com/himalayas/4",
+    "categories": [
+      "Web Developer"
+    ],
+    "employmentType": "Full Time",
+    "minSalary": 99000,
+    "maxSalary": 137000,
+    "currency": "USD",
+    "salaryPeriod": "year"
+  },
+  {
+    "guid": "fixture-himalayas-5",
+    "title": "Operations Analyst",
+    "companyName": "Invented Company 25",
+    "locationRestrictions": [
+      "United States"
+    ],
+    "_days_ago": 40,
+    "expiryDateDays": 49,
+    "description": "Operations Analyst role using SQL Excel AWS. Work remotely with a collaborative team.",
+    "applicationLink": "https://www.example.com/himalayas/5",
+    "categories": [
+      "Operations Analyst"
+    ],
+    "employmentType": "Full Time",
+    "minSalary": 102000,
+    "maxSalary": 141000,
+    "currency": "USD",
+    "salaryPeriod": "year"
+  },
+  {
+    "guid": "fixture-himalayas-6",
+    "title": "Senior Data Analyst",
+    "companyName": "Invented Company 26",
+    "locationRestrictions": [
+      "Worldwide"
+    ],
+    "_days_ago": 81,
+    "expiryDateDays": 35,
+    "description": "Senior Data Analyst role using Python SQL Tableau. Work remotely with a collaborative team.",
+    "applicationLink": "https://www.example.com/himalayas/6",
+    "categories": [
+      "Data Analyst"
+    ],
+    "employmentType": "Full Time",
+    "minSalary": 105000,
+    "maxSalary": 145000,
+    "currency": "USD",
+    "salaryPeriod": "year"
+  },
+  {
+    "guid": "fixture-himalayas-7",
+    "title": "Virtual Assistant",
+    "companyName": "Invented Company 27",
+    "locationRestrictions": [
+      "United States"
+    ],
+    "_days_ago": 4,
+    "expiryDateDays": 173,
+    "description": "Virtual Assistant role using Google Sheets Customer Support. Work remotely with a collaborative team.",
+    "applicationLink": "https://www.example.com/himalayas/7",
+    "categories": [
+      "Virtual Assistant"
+    ],
+    "employmentType": "Full Time",
+    "minSalary": 108000,
+    "maxSalary": 149000,
+    "currency": "USD",
+    "salaryPeriod": "year"
+  },
+  {
+    "guid": "fixture-himalayas-8",
+    "title": "AI Automation Specialist",
+    "companyName": "Invented Company 28",
+    "locationRestrictions": [
+      "Worldwide"
+    ],
+    "_days_ago": 39,
+    "expiryDateDays": 97,
+    "description": "AI Automation Specialist role using n8n Zapier Python. Work remotely with a collaborative team.",
+    "applicationLink": "https://www.example.com/himalayas/8",
+    "categories": [
+      "AI Automation Specialist"
+    ],
+    "employmentType": "Full Time",
+    "minSalary": 111000,
+    "maxSalary": 153000,
+    "currency": "USD",
+    "salaryPeriod": "year"
+  },
+  {
+    "guid": "fixture-himalayas-9",
+    "title": "Web Developer",
+    "companyName": "Invented Company 29",
+    "locationRestrictions": [
+      "United States"
+    ],
+    "_days_ago": 11,
+    "expiryDateDays": 117,
+    "description": "Web Developer role using React JavaScript Docker. Work remotely with a collaborative team.",
+    "applicationLink": "https://www.example.com/himalayas/9",
+    "categories": [
+      "Web Developer"
+    ],
+    "employmentType": "Full Time",
+    "minSalary": 114000,
+    "maxSalary": 157000,
+    "currency": "USD",
+    "salaryPeriod": "year"
+  },
+  {
+    "guid": "fixture-himalayas-10",
+    "title": "Senior Operations Analyst",
+    "companyName": "Invented Company 30",
+    "locationRestrictions": [
+      "Worldwide"
+    ],
+    "_days_ago": 26,
+    "expiryDateDays": 54,
+    "description": "Senior Operations Analyst role using SQL Excel AWS. Work remotely with a collaborative team.",
+    "applicationLink": "https://www.example.com/himalayas/10",
+    "categories": [
+      "Operations Analyst"
+    ],
+    "employmentType": "Full Time",
+    "minSalary": 117000,
+    "maxSalary": 161000,
+    "currency": "USD",
+    "salaryPeriod": "year"
+  },
+  {
+    "guid": "fixture-himalayas-11",
+    "title": "Data Analyst",
+    "companyName": "Invented Company 31",
+    "locationRestrictions": [
+      "United States"
+    ],
+    "_days_ago": 63,
+    "expiryDateDays": 118,
+    "description": "Data Analyst role using Python SQL Tableau. Work remotely with a collaborative team.",
+    "applicationLink": "https://www.example.com/himalayas/11",
+    "categories": [
+      "Data Analyst"
+    ],
+    "employmentType": "Full Time",
+    "minSalary": 120000,
+    "maxSalary": 165000,
+    "currency": "USD",
+    "salaryPeriod": "year"
+  },
+  {
+    "guid": "fixture-himalayas-12",
+    "title": "Virtual Assistant",
+    "companyName": "Invented Company 32",
+    "locationRestrictions": [
+      "Worldwide"
+    ],
+    "_days_ago": 25,
+    "expiryDateDays": 141,
+    "description": "Virtual Assistant role using Google Sheets Customer Support. Work remotely with a collaborative team.",
+    "applicationLink": "https://www.example.com/himalayas/12",
+    "categories": [
+      "Virtual Assistant"
+    ],
+    "employmentType": "Full Time",
+    "minSalary": 123000,
+    "maxSalary": 169000,
+    "currency": "USD",
+    "salaryPeriod": "year"
+  },
+  {
+    "guid": "fixture-himalayas-13",
+    "title": "AI Automation Specialist",
+    "companyName": "Invented Company 33",
+    "locationRestrictions": [
+      "United States"
+    ],
+    "_days_ago": 4,
+    "expiryDateDays": 84,
+    "description": "AI Automation Specialist role using n8n Zapier Python. Work remotely with a collaborative team.",
+    "applicationLink": "https://www.example.com/himalayas/13",
+    "categories": [
+      "AI Automation Specialist"
+    ],
+    "employmentType": "Full Time",
+    "minSalary": 126000,
+    "maxSalary": 173000,
+    "currency": "USD",
+    "salaryPeriod": "year"
+  },
+  {
+    "guid": "fixture-himalayas-14",
+    "title": "Senior Web Developer",
+    "companyName": "Invented Company 34",
+    "locationRestrictions": [
+      "Worldwide"
+    ],
+    "_days_ago": 15,
+    "expiryDateDays": 127,
+    "description": "Senior Web Developer role using React JavaScript Docker. Work remotely with a collaborative team.",
+    "applicationLink": "https://www.example.com/himalayas/14",
+    "categories": [
+      "Web Developer"
+    ],
+    "employmentType": "Full Time",
+    "minSalary": 129000,
+    "maxSalary": 177000,
+    "currency": "USD",
+    "salaryPeriod": "year"
+  },
+  {
+    "guid": "fixture-himalayas-15",
+    "title": "Operations Analyst",
+    "companyName": "Invented Company 35",
+    "locationRestrictions": [
+      "United States"
+    ],
+    "_days_ago": 53,
+    "expiryDateDays": 56,
+    "description": "Operations Analyst role using SQL Excel AWS. Work remotely with a collaborative team.",
+    "applicationLink": "https://www.example.com/himalayas/15",
+    "categories": [
+      "Operations Analyst"
+    ],
+    "employmentType": "Full Time",
+    "minSalary": 132000,
+    "maxSalary": 181000,
+    "currency": "USD",
+    "salaryPeriod": "year"
+  },
+  {
+    "guid": "fixture-himalayas-16",
+    "title": "Data Analyst",
+    "companyName": "Invented Company 36",
+    "locationRestrictions": [
+      "Worldwide"
+    ],
+    "_days_ago": 75,
+    "expiryDateDays": 142,
+    "description": "Data Analyst role using Python SQL Tableau. Work remotely with a collaborative team.",
+    "applicationLink": "https://www.example.com/himalayas/16",
+    "categories": [
+      "Data Analyst"
+    ],
+    "employmentType": "Full Time",
+    "minSalary": 135000,
+    "maxSalary": 185000,
+    "currency": "USD",
+    "salaryPeriod": "year"
+  },
+  {
+    "guid": "fixture-himalayas-17",
+    "title": "Virtual Assistant",
+    "companyName": "Invented Company 37",
+    "locationRestrictions": [
+      "United States"
+    ],
+    "_days_ago": 34,
+    "expiryDateDays": 110,
+    "description": "Virtual Assistant role using Google Sheets Customer Support. Work remotely with a collaborative team.",
+    "applicationLink": "https://www.example.com/himalayas/17",
+    "categories": [
+      "Virtual Assistant"
+    ],
+    "employmentType": "Full Time",
+    "minSalary": 138000,
+    "maxSalary": 189000,
+    "currency": "USD",
+    "salaryPeriod": "year"
+  },
+  {
+    "guid": "fixture-himalayas-18",
+    "title": "Senior AI Automation Specialist",
+    "companyName": "Invented Company 38",
+    "locationRestrictions": [
+      "Worldwide"
+    ],
+    "_days_ago": 51,
+    "expiryDateDays": 159,
+    "description": "Senior AI Automation Specialist role using n8n Zapier Python. Work remotely with a collaborative team.",
+    "applicationLink": "https://www.example.com/himalayas/18",
+    "categories": [
+      "AI Automation Specialist"
+    ],
+    "employmentType": "Full Time",
+    "minSalary": 141000,
+    "maxSalary": 193000,
+    "currency": "USD",
+    "salaryPeriod": "year"
+  },
+  {
+    "guid": "fixture-himalayas-19",
+    "title": "Web Developer",
+    "companyName": "Invented Company 39",
+    "locationRestrictions": [
+      "United States"
+    ],
+    "_days_ago": 78,
+    "expiryDateDays": 63,
+    "description": "Web Developer role using React JavaScript Docker. Work remotely with a collaborative team.",
+    "applicationLink": "https://www.example.com/himalayas/19",
+    "categories": [
+      "Web Developer"
+    ],
+    "employmentType": "Full Time",
+    "minSalary": 144000,
+    "maxSalary": 197000,
+    "currency": "USD",
+    "salaryPeriod": "year"
+  },
+  {
+    "guid": "fixture-himalayas-20",
+    "title": "Operations Analyst",
+    "companyName": "Invented Company 40",
+    "locationRestrictions": [
+      "Worldwide"
+    ],
+    "_days_ago": 66,
+    "expiryDateDays": 51,
+    "description": "We are hiring a thoughtful team member. You will communicate with clients and complete assigned tasks.",
+    "applicationLink": "https://www.example.com/himalayas/20",
+    "categories": [
+      "Operations Analyst"
+    ],
+    "employmentType": "Full Time",
+    "minSalary": null,
+    "maxSalary": null,
+    "currency": null,
+    "salaryPeriod": null
+  }
+]

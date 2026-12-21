@@ -1,11 +1,10 @@
 import { ChartCard } from '@/components/ChartCard';
 import { ChartPage } from '@/components/ChartPage';
 import { DataTable } from '@/components/DataTable';
+import { RisingSkills, TopSkills } from '@/components/LazyCharts';
 import { Loading } from '@/components/Loading';
 import { Placeholder } from '@/components/Placeholder';
-import { RisingSkills } from '@/components/RisingSkills';
 import { StatTiles } from '@/components/StatTiles';
-import { TopSkills } from '@/components/TopSkills';
 import { getRisingSkills, getSummary, getTopSkills, growthAvailableFrom, type SkillGrowth } from '@/lib/data';
 import { NO_DATA } from '@/lib/filters';
 

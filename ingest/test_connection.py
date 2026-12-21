@@ -1,14 +1,6 @@
-import os
-import psycopg2
-from dotenv import load_dotenv
+from ingest.db import get_conn
 
-load_dotenv()
-
-database_url = os.getenv("DATABASE_URL")
-if not database_url:
-    raise RuntimeError("DATABASE_URL is not set. Add it to the project .env file.")
-
-conn = psycopg2.connect(database_url, connect_timeout=10)
+conn = get_conn()
 try:
     with conn.cursor() as cur:
         cur.execute("select version()")
