@@ -1,6 +1,6 @@
 # Job-Market-Insights
 
-Job-Market-Insights collects job postings from public job-board APIs and shows which skills employers ask for, what they pay, and which skills go together. The results are served through a read-only web API.
+Job-Market-Insights collects job postings from public job-board APIs and shows which skills employers ask for, what they pay, and which skills go together. The results are served through a read-only web API and shown as charts on a website.
 
 A scheduled pipeline refreshes the data every 6 hours:
 
@@ -12,6 +12,7 @@ flowchart LR
   C -->|dbt| E[(marts)]
   D -->|dbt| E
   E --> F[API]
+  F --> G[Website]
 ```
 
 | Stage | Folder | What it does |
@@ -20,8 +21,9 @@ flowchart LR
 | Transform | `transform/` | dbt models that clean the jobs and build the analysis tables |
 | Enrich | `ingest/enrich.py` | Finds duplicate jobs, extracts skills and parses salaries |
 | Serve | `api/` | FastAPI app that reads the analysis tables |
+| Show | `web/` | Next.js website with the charts |
 
-**Current status:** the pipeline, the analysis tables and the API work. The AI step for skill extraction is not connected yet, and there is no website yet. See [Known limitations](#known-limitations).
+**Current status:** the pipeline, the analysis tables, the API and the website's overview, salary and skill pages work. The website's jobs, quality and methodology pages are placeholders, and the AI step for skill extraction is not connected yet. See [Known limitations](#known-limitations).
 
 ## Contents
 
@@ -30,6 +32,7 @@ flowchart LR
 - [Running the pipeline](#running-the-pipeline)
 - [Scheduled runs](#scheduled-runs)
 - [Running the API](#running-the-api)
+- [Running the website](#running-the-website)
 - [Settings](#settings)
 - [Job sources](#job-sources)
 - [Enrichment](#enrichment)
@@ -44,12 +47,14 @@ More detail is in the README of each part:
 
 - [transform/README.md](transform/README.md): the dbt models and exchange rates
 - [api/README.md](api/README.md): the API endpoints
+- [web/README.md](web/README.md): the website
 - [eval/README.md](eval/README.md): measuring skill extraction accuracy
 
 ## Requirements
 
 - Python 3.14, the version the project is developed on. The scheduled pipeline runs on 3.12.
 - A PostgreSQL database that accepts SSL connections, such as Supabase or Neon. dbt requires SSL.
+- Node.js 20.9 or later, only for the website.
 - Windows with PowerShell is the main development environment. The commands below are for PowerShell. On macOS or Linux, use `source .venv/bin/activate` and `export NAME=value`.
 
 ## Setup
@@ -161,6 +166,19 @@ uvicorn api.main:app --reload
 
 Open http://localhost:8000/docs to see and try every endpoint. The pipeline must have run at least once, so that the tables exist. See [api/README.md](api/README.md) for the endpoints and deployment.
 
+## Running the website
+
+Keep the API running, and use a second PowerShell window:
+
+```powershell
+cd web
+npm install
+Copy-Item .env.example .env.local
+npm run dev
+```
+
+Open http://localhost:3000. The install and copy steps are only needed the first time. See [web/README.md](web/README.md) for more.
+
 ## Settings
 
 Set these in `.env` on your computer, or as environment variables on a server.
@@ -175,6 +193,8 @@ Set these in `.env` on your computer, or as environment variables on a server.
 | `LLM_MAX_CALLS` | Enrichment | 50 | Most AI calls per run. Has no effect until the AI step is connected |
 | `LLM_API_KEY` | Not used yet | Empty | Leave empty |
 | `ALLOWED_ORIGINS` | API | `http://localhost:3000` | Website addresses that may call the API from a browser, separated by commas |
+
+The website has its own setting, `NEXT_PUBLIC_API_URL`, in `web/.env.local`. See [web/README.md](web/README.md#settings).
 
 ## Job sources
 
@@ -221,9 +241,9 @@ For jobs with fewer than 3 matches, an AI model can suggest more skills from the
 | `raw` | Ingestion | Jobs exactly as the APIs returned them, and a log of each run |
 | `staging` | dbt | Jobs from every source in one common format |
 | `enriched` | Enrichment | Duplicates, skills and salaries |
-| `marts` | dbt | Analysis tables. The API reads only these |
+| `marts` | dbt | Analysis tables. The API reads these |
 
-`public` also holds `schema_migrations` and the `fx_rates` table. The `staging` and `marts` tables are described in [transform/README.md](transform/README.md).
+`public` also holds `schema_migrations` and `fx_rates`. The API reads `fx_rates` for the date of the exchange rates. The `staging` and `marts` tables are described in [transform/README.md](transform/README.md).
 
 ### Raw tables
 
@@ -309,6 +329,7 @@ The data itself is checked by dbt tests, which run as part of the pipeline. See 
 │   └── pipeline.py         Runs the whole pipeline
 ├── tests/                  pytest tests
 ├── transform/              dbt project
+├── web/                    Next.js website
 ├── .env.example            Template for .env
 ├── pytest.ini
 └── requirements.txt

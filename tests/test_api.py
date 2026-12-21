@@ -11,10 +11,10 @@ def calls(monkeypatch):
     recorded = []
     def fake_fetch(sql, params=()):
         recorded.append((sql, params))
-        return [{"n": 0}] if "count(*) as n" in sql else []
+        return [{"n": 0}] if "count(*) as n" in sql or "data_since" in sql else []
     monkeypatch.setattr(main, "fetch", fake_fetch)
     for fn in (main._trending, main._rising, main._salaries, main._pairs,
-               main._jobs, main._filters, main._quality):
+               main._jobs, main._filters, main._summary, main._quality):
         fn.cache.clear()
     main.limiter.reset()
     return recorded
@@ -25,7 +25,7 @@ def client():
 
 @pytest.mark.parametrize("path", [
     "/health", "/skills/trending", "/skills/rising", "/skills/pairs", "/salaries",
-    "/jobs", "/meta/filters", "/meta/quality"])
+    "/jobs", "/meta/filters", "/meta/summary", "/meta/quality"])
 def test_endpoints_respond(client, calls, path):
     assert client.get(path).status_code == 200
 
@@ -45,6 +45,12 @@ def test_jobs_escapes_wildcards_and_pages(client, calls):
     client.get("/jobs", params={"q": "100%", "page": 3, "page_size": 10})
     assert calls[-1][1]["q"] == "%100\\%%"
     assert calls[-1][1]["offset"] == 20
+
+@pytest.mark.parametrize("path", ["/skills/trending", "/skills/rising", "/salaries"])
+def test_no_role_uses_the_all_rows(client, calls, path):
+    client.get(path)
+    params = calls[0][1]
+    assert (params["role"] if isinstance(params, dict) else params[0]) == "all"
 
 def test_repeat_requests_use_the_cache(client, calls):
     client.get("/skills/pairs?role=other")
