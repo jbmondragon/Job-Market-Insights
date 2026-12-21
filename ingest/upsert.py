@@ -1,5 +1,5 @@
 # psycopg2, not psycopg 3: Windows Smart App Control blocks the psycopg 3 binary.
-from psycopg2.extras import Json
+from psycopg2.extras import Json, execute_batch
 
 SQL = """
 insert into raw.jobs (source, external_id, payload)
@@ -15,5 +15,5 @@ def upsert_jobs(conn, source, rows):
     if not rows:
         return 0
     with conn.cursor() as cur:
-        cur.executemany(SQL, rows)
+        execute_batch(cur, SQL, rows)  # 100 rows per round trip
     return len(rows)

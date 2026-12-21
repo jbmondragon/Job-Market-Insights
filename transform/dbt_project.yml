@@ -37,3 +37,10 @@ models:
     marts:
       +schema: marts
       +materialized: table
+
+seeds:
+  transform:
+    fx_rates:
+      +full_refresh: true  # rebuild the table each time, so column type changes apply
+      +column_types:
+        usd_per_unit: numeric

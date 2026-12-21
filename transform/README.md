@@ -15,6 +15,12 @@ This dbt project models the raw job data that the ingestion loads into PostgreSQ
 
 In a model, read the raw tables with `{{ source('raw', 'jobs') }}` and `{{ source('raw', 'ingest_runs') }}`.
 
+## Exchange rates
+
+`seeds/fx_rates.csv` holds the US dollar value of one unit of each currency. `fct_jobs` uses it to convert salaries to USD. The rates are fixed: they stay the same until someone edits the file, and `as_of` is the date they were taken. A salary in a currency that is not in the file is left blank.
+
+Rates by [Exchange Rate API](https://www.exchangerate-api.com).
+
 ## Connection
 
 `profiles.yml` is in this folder and holds no secrets: it reads every connection detail from environment variables.

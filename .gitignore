@@ -15,3 +15,8 @@ transform/dbt_packages/
 transform/logs/
 transform/.user.yml
 .pytest_cache/
+
+# Eval working files (contain full job descriptions or raw labels)
+eval/to_label.csv
+eval/review.csv
+eval/labels_original.csv
